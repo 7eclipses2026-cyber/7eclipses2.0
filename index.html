@@ -3381,6 +3381,27 @@ renderProducts();updateCart();
     if (!product || !files.length || !canManageStock()) return;
     const existingPhotos = getStockProductPhotos(product);
     const status = stockRows.querySelector('[data-photo-status="' + productId + '"]');
+    // Existing catalogue products have colour-specific galleries. Ask which
+    // colour these new photos belong to and prefix the filename so the
+    // customer-facing gallery can reliably show them for that colour.
+    let uploadColor = "";
+    if (!product.isCustom) {
+      const colors = Array.isArray(product.colors) ? product.colors : [];
+      if (colors.length > 1) {
+        const answer = window.prompt("Which colour are these photos for?\n" + colors.join(", "));
+        if (answer === null) return;
+        uploadColor = colors.find(color => color.toLowerCase() === answer.trim().toLowerCase()) || "";
+        if (!uploadColor) {
+          if (status) status.textContent = "Please enter one of these colours exactly: " + colors.join(", ");
+          return;
+        }
+      } else {
+        uploadColor = colors[0] || "";
+      }
+    }
+    const uploadFiles = uploadColor
+      ? files.map(file => new File([file], uploadColor + "-" + file.name, {type:file.type,lastModified:file.lastModified}))
+      : files;
     const remaining = 20 - existingPhotos.length;
     if (files.length > remaining) { if(status) status.textContent = "You can add only " + Math.max(0,remaining) + " more photo(s)."; return; }
     const allowed = ["image/jpeg","image/png","image/webp","image/avif"];
@@ -3391,7 +3412,7 @@ renderProducts();updateCart();
     if(status) status.textContent = "Uploading " + files.length + " photo(s)…";
     try {
       const added = [];
-      for (const file of files) {
+      for (const file of uploadFiles) {
         const url = await uploadImageToGitHub(file,(done,total)=>{
           if(status) status.textContent = "Uploading " + (added.length+1) + "/" + files.length + "… " + Math.round(done/total*100) + "%";
         });
