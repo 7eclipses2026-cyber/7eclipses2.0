@@ -3317,7 +3317,10 @@ renderProducts();updateCart();
       }).join("");
       const statusOptions = [["available","Available now"],["coming-soon","Coming Soon"],["pre-order","Pre-order"],["sold-out","Sold Out"],["hidden","Hidden / Draft"]];
       const productPhotos = getStockProductPhotos(product);
-      const photoManager = '<section class="stock-photo-manager" data-photo-manager="' + product.id + '" hidden><div class="stock-photo-manager-head"><strong>Product gallery</strong><span>' + productPhotos.length + ' / 20 photos</span></div><div class="stock-photo-grid">' + productPhotos.map((url,index) => '<figure><img src="' + escapeOrderHtml(url) + '" alt="' + escapeOrderHtml(product.name) + ' photo ' + (index+1) + '" loading="lazy"><div class="stock-photo-actions"><button type="button" data-gallery-replace="' + product.id + '" data-photo-index="' + index + '">Replace image</button><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-gallery-replace-input="' + product.id + '" data-photo-index="' + index + '" hidden><button type="button" data-gallery-remove="' + product.id + '" data-photo-index="' + index + '" aria-label="Remove photo ' + (index+1) + '">×</button></div></figure>').join("") + '</div><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple data-product-photo-input="' + product.id + '" hidden><button type="button" class="stock-upload-button" data-gallery-upload="' + product.id + '">＋ Add photos from computer</button><p class="stock-upload-hint">Add up to 20 photos per product. JPG, PNG, WebP or AVIF; max 3 MB each. The first gallery photo becomes the main product photo.</p><p class="stock-photo-status" data-photo-status="' + product.id + '" aria-live="polite"></p></section>';
+      const colourUploadOptions = product.isCustom
+        ? '<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple data-product-photo-input="' + product.id + '" data-upload-color="" hidden><button type="button" class="stock-upload-button" data-gallery-upload="' + product.id + '" data-upload-color="">＋ Add photos from computer</button>'
+        : (colors.length ? '<div class="stock-upload-colours"><strong>Add photos for colour:</strong><div class="stock-upload-colour-options">' + colors.map(color => '<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple data-product-photo-input="' + product.id + '" data-upload-color="' + escapeOrderHtml(color) + '" hidden><button type="button" class="stock-upload-button" data-gallery-upload="' + product.id + '" data-upload-color="' + escapeOrderHtml(color) + '">＋ ' + escapeOrderHtml(color) + '</button>').join("") + '</div></div>' : '<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple data-product-photo-input="' + product.id + '" data-upload-color="" hidden><button type="button" class="stock-upload-button" data-gallery-upload="' + product.id + '" data-upload-color="">＋ Add photos from computer</button>');
+      const photoManager = '<section class="stock-photo-manager" data-photo-manager="' + product.id + '" hidden><div class="stock-photo-manager-head"><strong>Product gallery</strong><span>' + productPhotos.length + ' / 20 photos</span></div><div class="stock-photo-grid">' + productPhotos.map((url,index) => '<figure><img src="' + escapeOrderHtml(url) + '" alt="' + escapeOrderHtml(product.name) + ' photo ' + (index+1) + '" loading="lazy"><div class="stock-photo-actions"><button type="button" data-gallery-replace="' + product.id + '" data-photo-index="' + index + '">Replace image</button><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-gallery-replace-input="' + product.id + '" data-photo-index="' + index + '" hidden><button type="button" data-gallery-remove="' + product.id + '" data-photo-index="' + index + '" aria-label="Remove photo ' + (index+1) + '">×</button></div></figure>').join("") + '</div>' + colourUploadOptions + '<p class="stock-upload-hint">Choose the colour button first, then select photos from your computer. Add up to 20 photos per product. JPG, PNG, WebP or AVIF; max 3 MB each.</p><p class="stock-photo-status" data-photo-status="' + product.id + '" aria-live="polite"></p></section>';
       return '<details class="stock-product-group"><summary class="stock-product-summary"><span class="stock-product-name">' + escapeOrderHtml(product.name) + '</span><span class="stock-product-price">' + rupee(Number(product.price || 599)) + '</span></summary><div class="stock-product-content">' +
         '<div class="stock-product-actions"><label>Status <select data-product-status="' + product.id + '">' + statusOptions.map(([v,label]) => '<option value="' + v + '"' + ((product.status || "available")===v ? " selected" : "") + '>' + label + '</option>').join("") + '</select></label>' +
         '<label>Badges <select multiple size="4" data-product-badges="' + product.id + '">' + [["new-launch","New Launch"],["featured","Featured"],["limited-edition","Limited Edition"],["sale","Sale"]].map(([v,label]) => '<option value="' + v + '"' + ((product.badges||[]).includes(v) ? " selected" : "") + '>' + label + '</option>').join("") + '</select></label>' +
@@ -3381,24 +3384,9 @@ renderProducts();updateCart();
     if (!product || !files.length || !canManageStock()) return;
     const existingPhotos = getStockProductPhotos(product);
     const status = stockRows.querySelector('[data-photo-status="' + productId + '"]');
-    // Existing catalogue products have colour-specific galleries. Ask which
-    // colour these new photos belong to and prefix the filename so the
-    // customer-facing gallery can reliably show them for that colour.
-    let uploadColor = "";
-    if (!product.isCustom) {
-      const colors = Array.isArray(product.colors) ? product.colors : [];
-      if (colors.length > 1) {
-        const answer = window.prompt("Which colour are these photos for?\n" + colors.join(", "));
-        if (answer === null) return;
-        uploadColor = colors.find(color => color.toLowerCase() === answer.trim().toLowerCase()) || "";
-        if (!uploadColor) {
-          if (status) status.textContent = "Please enter one of these colours exactly: " + colors.join(", ");
-          return;
-        }
-      } else {
-        uploadColor = colors[0] || "";
-      }
-    }
+    // The Stock Manager presents one upload button per colour, so the
+    // chosen colour is explicit and no dropdown or popup is needed.
+    const uploadColor = String(input.dataset.uploadColor || "");
     const uploadFiles = uploadColor
       ? files.map(file => new File([file], uploadColor + "-" + file.name, {type:file.type,lastModified:file.lastModified}))
       : files;
@@ -3445,7 +3433,8 @@ renderProducts();updateCart();
     const galleryUpload = event.target.closest("[data-gallery-upload]");
     if (galleryUpload) {
       if (!canManageStock()) return;
-      stockRows.querySelector('[data-product-photo-input="' + galleryUpload.dataset.galleryUpload + '"]')?.click();
+      const input = Array.from(stockRows.querySelectorAll('[data-product-photo-input="' + galleryUpload.dataset.galleryUpload + '"]')).find(el => (el.dataset.uploadColor || "") === (galleryUpload.dataset.uploadColor || ""));
+      input?.click();
       return;
     }
     const removePhoto = event.target.closest("[data-gallery-remove]");
