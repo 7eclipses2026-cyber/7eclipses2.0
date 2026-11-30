@@ -3300,6 +3300,38 @@ renderProducts();updateCart();
       typeof url === "string" && (/^https?:\/\//i.test(url) || url.startsWith("/"))
     )));
   }
+  // Persist gallery changes even when a built-in catalogue product has never
+  // had a Firestore document. A merge-only write to a missing document is a
+  // CREATE, and the Firestore rules require the complete product fields.
+  async function saveStockProductPhotos(product, photos) {
+    if (!product || !currentUser) throw new Error("Please sign in with Stock Manager access.");
+    const productRef = doc(db,"products",String(product.id));
+    const existing = await getDoc(productRef);
+    const galleryUpdate = {
+      galleryImages: [...photos],
+      image: photos[0],
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.email
+    };
+    if (existing.exists()) {
+      await setDoc(productRef,galleryUpdate,{merge:true});
+    } else {
+      const allowedFields = ["id","name","category","group","price","description","image","images","galleryImages","colors","sizes","status","badges","salePrice","isCustom","active","createdAt"];
+      const completeProduct = Object.fromEntries(allowedFields.filter(key => product[key] !== undefined).map(key => [key,product[key]]));
+      completeProduct.id = Number(product.id);
+      completeProduct.name = String(product.name || "");
+      completeProduct.price = Number(product.price || 599);
+      await setDoc(productRef,{...completeProduct,...galleryUpdate});
+    }
+    const saved = await getDoc(productRef);
+    const savedPhotos = saved.exists() ? saved.data().galleryImages : null;
+    if (!Array.isArray(savedPhotos) || savedPhotos.length !== photos.length || savedPhotos.some((url,index) => url !== photos[index])) {
+      throw new Error("The photo was uploaded, but Firestore did not confirm that the product gallery was saved. Please try again.");
+    }
+    product.galleryImages = [...savedPhotos];
+    product.image = saved.data().image || savedPhotos[0];
+    return savedPhotos;
+  }
   function renderStockManager() {
     if (!canManageStock()) return;
     if (!inventoryReady) { stockMessage.textContent = "Connecting to live inventory…"; return; }
@@ -3366,7 +3398,7 @@ renderProducts();updateCart();
         const photos = getStockProductPhotos(product);
         if (photoIndex < 0 || photoIndex >= photos.length) throw new Error("The photo list changed. Please reopen Manage photos and try again.");
         photos[photoIndex] = url;
-        await setDoc(doc(db,"products",String(productId)),{galleryImages:photos,image:photos[0],updatedAt:serverTimestamp(),updatedBy:currentUser.email},{merge:true});
+        await saveStockProductPhotos(product,photos);
         if (status) status.textContent = "Photo " + (photoIndex+1) + " replaced successfully.";
         stockMessage.textContent = "Updated photo for " + product.name + ".";
       } catch(error) {
@@ -3407,7 +3439,7 @@ renderProducts();updateCart();
         added.push(url);
       }
       const photos = [...existingPhotos,...added];
-      await setDoc(doc(db,"products",String(productId)),{galleryImages:photos,image:photos[0],updatedAt:serverTimestamp(),updatedBy:currentUser.email},{merge:true});
+      await saveStockProductPhotos(product,photos);
       if(status) status.textContent = "Added " + added.length + " photo(s) to " + product.name + ".";
       stockMessage.textContent = "Product gallery updated for " + product.name + ".";
     } catch(error) {
@@ -3448,7 +3480,7 @@ renderProducts();updateCart();
       photos.splice(index,1);
       removePhoto.disabled = true;
       try {
-        await setDoc(doc(db,"products",String(product.id)),{galleryImages:photos,image:photos[0],updatedAt:serverTimestamp(),updatedBy:currentUser.email},{merge:true});
+        await saveStockProductPhotos(product,photos);
         stockMessage.textContent = "Photo removed from " + product.name + ".";
       } catch(error) { stockMessage.textContent = "Could not remove photo: " + (error.message || "Please try again."); removePhoto.disabled = false; }
       return;
