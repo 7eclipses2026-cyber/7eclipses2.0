@@ -3269,10 +3269,12 @@ renderProducts();updateCart();
     }
   });
   function getStockProductPhotos(product) {
-    const source = Array.isArray(product.galleryImages) && product.galleryImages.length
-      ? product.galleryImages
-      : Object.values(product.images || {});
-    const candidates = [...source, product.image];
+    // Show every existing photo: gallery images, colour-specific images, and the main image.
+    const candidates = [
+      ...(Array.isArray(product.galleryImages) ? product.galleryImages : []),
+      ...Object.values(product.images || {}),
+      product.image
+    ];
     return Array.from(new Set(candidates.filter(url =>
       typeof url === "string" && (/^https?:\/\//i.test(url) || url.startsWith("/"))
     )));
