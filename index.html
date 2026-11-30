@@ -1569,8 +1569,22 @@ function showGallerySlide() {
 
 function updateChoiceImage() {
   const color = selectedColor;
-  if (Array.isArray(selectedProduct?.galleryImages) && selectedProduct.galleryImages.length) { const photos = selectedProduct.galleryImages; gallerySlides = photos.map((src,index)=>({src,label:index===0?"MAIN VIEW":"PRODUCT VIEW "+(index+1)})); gallerySlideIndex = 0; showGallerySlide(); return; }
-  if (selectedProduct?.isCustom) { gallerySlides = [{src:selectedProduct.images[color],label:"MAIN VIEW"}]; gallerySlideIndex = 0; showGallerySlide(); return; }
+  const productImage = selectedProduct?.images?.[color];
+
+  // Custom products use a shared gallery. Existing catalogue products keep
+  // their colour-specific image set so Black and White photos never mix.
+  if (selectedProduct?.isCustom && Array.isArray(selectedProduct.galleryImages) && selectedProduct.galleryImages.length) {
+    gallerySlides = selectedProduct.galleryImages.map((src,index)=>({src,label:index===0?"MAIN VIEW":"PRODUCT VIEW "+(index+1)}));
+    gallerySlideIndex = 0;
+    showGallerySlide();
+    return;
+  }
+  if (selectedProduct?.isCustom) {
+    gallerySlides = productImage ? [{src:productImage,label:"MAIN VIEW"}] : [];
+    gallerySlideIndex = 0;
+    if (gallerySlides.length) showGallerySlide();
+    return;
+  }
 
   const backImageFiles = {
     Lavender: "Lavender back.jpg",
@@ -1578,7 +1592,6 @@ function updateChoiceImage() {
     White: "White back.jpg",
     Brown: "Brown back.jpg"
   };
-
   const fabricImageFiles = {
     Lavender: "leavender feb.info.jpg",
     Black: "Black feb.info.jpg",
@@ -1586,20 +1599,28 @@ function updateChoiceImage() {
     Brown: "Brown feb.info.jpg"
   };
 
-  gallerySlides = [
-    { src: selectedProduct.images[color], label: "FRONT VIEW" },
-    {
-      src: "/public/images/" + encodeURIComponent(backImageFiles[color]),
-      label: "BACK VIEW"
-    },
-    {
-      src: "/public/images/" + encodeURIComponent(fabricImageFiles[color]),
-      label: "FABRIC DETAILS"
-    }
-  ];
+  // Only include gallery uploads whose filename identifies the selected colour.
+  // If none are tagged by colour, retain the original colour-specific image.
+  const colourTerms = {
+    Lavender: ["lavender", "leavender"],
+    Black: ["black"],
+    White: ["white"],
+    Brown: ["brown"]
+  };
+  const terms = (colourTerms[color] || [String(color).toLowerCase()]);
+  const colourGalleryPhotos = (Array.isArray(selectedProduct?.galleryImages) ? selectedProduct.galleryImages : [])
+    .filter(src => typeof src === "string" && terms.some(term => decodeURIComponent(src).toLowerCase().includes(term)));
+  const frontPhotos = colourGalleryPhotos.length
+    ? colourGalleryPhotos.map((src,index)=>({src,label:index===0?"FRONT VIEW":"PRODUCT VIEW "+(index+1)}))
+    : (productImage ? [{src:productImage,label:"FRONT VIEW"}] : []);
 
+  gallerySlides = [
+    ...frontPhotos,
+    ...(backImageFiles[color] ? [{src:"/public/images/"+encodeURIComponent(backImageFiles[color]),label:"BACK VIEW"}] : []),
+    ...(fabricImageFiles[color] ? [{src:"/public/images/"+encodeURIComponent(fabricImageFiles[color]),label:"FABRIC DETAILS"}] : [])
+  ];
   gallerySlideIndex = 0;
-  showGallerySlide();
+  if (gallerySlides.length) showGallerySlide();
 }
 
 function changeGallerySlide(direction) {
