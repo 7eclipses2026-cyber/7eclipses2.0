@@ -3307,9 +3307,14 @@ renderProducts();updateCart();
     if (!product || !currentUser) throw new Error("Please sign in with Stock Manager access.");
     const productRef = doc(db,"products",String(product.id));
     const existing = await getDoc(productRef);
+    const retainedPhotos = new Set(photos);
+    const retainedImages = Object.fromEntries(
+      Object.entries(product.images || {}).filter(([,url]) => retainedPhotos.has(url))
+    );
     const galleryUpdate = {
       galleryImages: [...photos],
-      image: photos[0],
+      images: retainedImages,
+      image: photos[0] || "",
       updatedAt: serverTimestamp(),
       updatedBy: currentUser.email
     };
@@ -3476,7 +3481,7 @@ renderProducts();updateCart();
       if (!product) return;
       const photos = getStockProductPhotos(product);
       const index = Number(removePhoto.dataset.photoIndex);
-      if (photos.length <= 1) { stockMessage.textContent = "Keep at least one product photo."; return; }
+      if (index < 0 || index >= photos.length) { stockMessage.textContent = "Photo list changed. Please reopen Manage photos."; return; }
       photos.splice(index,1);
       removePhoto.disabled = true;
       try {
