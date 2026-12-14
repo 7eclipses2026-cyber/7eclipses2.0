@@ -1224,6 +1224,45 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 @media(max-width:650px){.brand.brand-wordmark{gap:6px!important}.brand-wordmark .brand-name{font-size:19px!important;letter-spacing:.09em!important}.brand.brand-wordmark .brand-logo-image{width:31px!important;height:31px!important;max-width:31px!important;max-height:31px!important;flex-basis:31px!important}.footer-wordmark .footer-brand-name{font-size:21px!important}.footer-wordmark .footer-logo-image{width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important}}
 </style>
 
+
+<style id="7ecl-premium-header-refinement">
+/* Refined centered header: balanced spacing, clean wordmark and correctly loaded whale emblem. */
+.nav-inner{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:clamp(10px,2vw,24px)!important;
+  min-height:88px!important;
+  padding:14px clamp(16px,3vw,30px)!important;
+}
+.account-menu-stack{grid-column:1;justify-self:start!important}
+.nav-inner>.brand.brand-wordmark{grid-column:2;justify-self:center!important}
+.nav-inner>.nav-actions{grid-column:3;justify-self:end!important}
+.brand.brand-wordmark{gap:10px!important}
+.brand-wordmark .brand-name{font-family:'Playfair Display',serif!important;font-size:clamp(22px,2.5vw,31px)!important;font-weight:600!important;letter-spacing:.14em!important;color:#f0f7fb!important;text-shadow:0 2px 18px rgba(142,207,255,.12)!important}
+.brand.brand-wordmark .brand-logo-image{width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important;object-fit:contain!important;border-radius:50%!important;flex:0 0 34px!important}
+.nav-actions{gap:10px!important}
+.nav-actions .iconbtn{padding:11px 15px!important;border-color:rgba(142,207,255,.2)!important;background:rgba(8,32,48,.55)!important}
+.nav-actions .iconbtn:hover{border-color:rgba(142,207,255,.55)!important;background:rgba(142,207,255,.08)!important}
+@media(max-width:760px){
+ .nav-inner{min-height:76px!important;padding:10px 16px!important;gap:8px!important}
+ .brand.brand-wordmark{gap:6px!important}
+ .brand-wordmark .brand-name{font-size:clamp(17px,3.2vw,23px)!important;letter-spacing:.09em!important}
+ .brand.brand-wordmark .brand-logo-image{width:29px!important;height:29px!important;max-width:29px!important;max-height:29px!important;flex-basis:29px!important}
+ .nav-actions{gap:6px!important}
+ .nav-actions .iconbtn{font-size:11px!important;padding:9px 10px!important}
+}
+@media(max-width:480px){
+ .nav-inner{grid-template-columns:44px minmax(0,1fr) auto!important}
+ .account-menu-stack{grid-column:1!important}
+ .nav-inner>.brand.brand-wordmark{grid-column:2!important;justify-self:center!important}
+ .nav-inner>.nav-actions{grid-column:3!important}
+ .brand-wordmark .brand-name{font-size:16px!important;letter-spacing:.065em!important}
+ .brand.brand-wordmark .brand-logo-image{width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;flex-basis:25px!important}
+ .nav-actions .iconbtn{font-size:10px!important;padding:8px 9px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="announcement">A DEEP REMINDER: BE YOURSELF. ALWAYS.</div>
