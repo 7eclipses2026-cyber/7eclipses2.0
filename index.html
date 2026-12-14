@@ -1267,13 +1267,20 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 @media(max-width:480px){.brand.brand-wordmark .brand-whale-mark{width:29px!important;height:23px!important;flex-basis:29px!important}}
 </style>
 <style id="7ecl-gold-whale-emblem">
-.brand.brand-wordmark{display:flex!important;align-items:center!important;gap:12px!important;line-height:1!important;white-space:nowrap!important;text-decoration:none!important}
-.brand-name{font-family:'Playfair Display',serif!important;color:#f2dfb9!important;letter-spacing:.15em!important;font-size:clamp(19px,2vw,25px)!important;font-weight:600!important}
-.brand-whale-mark{display:block!important;width:64px!important;height:54px!important;overflow:visible!important;filter:drop-shadow(0 0 8px rgba(216,173,98,.22))}
-.footer-wordmark{display:flex!important;align-items:center!important;gap:12px!important}
-.footer-brand-name{font-family:'Playfair Display',serif!important;color:#f2dfb9!important;letter-spacing:.13em!important}
-.footer-whale-mark{width:68px!important;height:56px!important;overflow:visible!important;filter:drop-shadow(0 0 8px rgba(216,173,98,.22))}
-@media(max-width:650px){.brand.brand-wordmark{gap:7px!important}.brand-whale-mark{width:48px!important;height:42px!important}.brand-name{font-size:18px!important;letter-spacing:.1em!important}.footer-whale-mark{width:55px!important;height:46px!important}}
+/* Compact wordmark: keep 7ECLIPSES dominant and the whale as a small signature. */
+.brand.brand-wordmark{display:flex!important;align-items:center!important;gap:7px!important;line-height:1!important;white-space:nowrap!important;text-decoration:none!important}
+.brand-name{font-family:'Playfair Display',serif!important;color:#f2dfb9!important;letter-spacing:.11em!important;font-size:22px!important;font-weight:600!important}
+.brand-whale-mark{display:block!important;width:30px!important;height:24px!important;flex:0 0 30px!important;overflow:visible!important;filter:none!important}
+.footer-wordmark{display:flex!important;align-items:center!important;gap:7px!important}
+.footer-brand-name{font-family:'Playfair Display',serif!important;color:#f2dfb9!important;letter-spacing:.11em!important}
+.footer-whale-mark{width:30px!important;height:24px!important;flex:0 0 30px!important;overflow:visible!important;filter:none!important}
+@media(max-width:650px){
+  .brand.brand-wordmark{gap:5px!important}
+  .brand-name{font-size:17px!important;letter-spacing:.08em!important}
+  .brand-whale-mark{width:24px!important;height:20px!important;flex-basis:24px!important}
+  .footer-brand-name{font-size:22px!important}
+  .footer-whale-mark{width:26px!important;height:21px!important;flex-basis:26px!important}
+}
 </style>
 </head>
 <body>
