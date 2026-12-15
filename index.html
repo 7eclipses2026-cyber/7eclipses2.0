@@ -1398,11 +1398,11 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 @media(max-width:380px){#checkoutModal .checkout-progress-step b{font-size:7px}#checkoutModal .checkout-progress{gap:5px}}
 </style>
 <style id="7ecl-ocean-two-column-layout">
-/* Ocean / bag drawer: details on left, actual selected tees on right */
-#cartDrawer{width:min(1040px,96vw);height:100dvh;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;border-left:1px solid rgba(142,207,255,.38)}
+/* Ocean / bag drawer: actual selected tees on left, order details on right */
+#cartDrawer{width:min(1040px,96vw);height:100dvh;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;border-left:1px solid rgba(142,207,255,.38)}
 #cartDrawer .drawer-head{grid-column:1/-1;grid-row:1;min-width:0}
-#cartDrawer .cart-foot{grid-column:1;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:0;border-right:1px solid rgba(142,207,255,.2);box-shadow:none}
-#cartDrawer .cart-items{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 28px 28px}
+#cartDrawer .cart-foot{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:0;border-left:1px solid rgba(142,207,255,.2);box-shadow:none}
+#cartDrawer .cart-items{grid-column:1;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 28px 28px}
 #cartDrawer .cart-item{grid-template-columns:104px minmax(0,1fr) auto;gap:16px}
 #cartDrawer .mini-tee{width:104px;height:124px}
 #cartDrawer .cart-foot .bag-coupon{margin-top:2px}
