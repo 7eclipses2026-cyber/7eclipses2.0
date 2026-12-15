@@ -1345,9 +1345,10 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 </style>
 
 <style id="7ecl-myntra-inspired-checkout">
-/* Structured checkout: delivery flow on the left, live order summary on the right. */
-#checkoutModal{padding:0!important;align-items:stretch!important;justify-content:stretch!important;background:rgba(2,10,18,.96)!important}
-#checkoutModal .modal-box{width:100%!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:clamp(18px,3vw,42px)!important;overflow-y:auto!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 12% 0%,rgba(46,105,140,.16),transparent 42%),#081724!important}
+/* Dedicated Myntra-inspired checkout screen */
+#checkoutModal{display:none;position:fixed;inset:0;z-index:100000;padding:0!important;align-items:stretch!important;justify-content:stretch!important;overflow:hidden!important;background:#071522!important;backdrop-filter:none!important}
+#checkoutModal.show{display:flex!important}
+#checkoutModal .modal-box{width:100%!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:clamp(18px,3vw,42px)!important;overflow-y:auto!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 12% 0%,rgba(46,105,140,.16),transparent 42%),#081724!important;box-shadow:none!important}
 #checkoutModal .modal-head{width:min(100%,1180px)!important;margin:0 auto 18px!important;position:static!important;padding:0 0 18px!important;background:transparent!important;border-bottom:1px solid rgba(142,207,255,.2)!important}
 #checkoutModal .modal-head h3{font:clamp(26px,3vw,36px)/1.15 'Playfair Display',serif!important;letter-spacing:-.025em!important}
 #checkoutModal .checkout-progress{width:min(100%,1180px);margin:0 auto 18px;display:flex;align-items:center;gap:12px;color:#8ca6b7}
@@ -1363,11 +1364,11 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 #checkoutModal .checkout-coupon{grid-column:1!important;grid-row:3!important;margin:0!important}
 #checkoutModal .checkout-payment{grid-column:1!important;grid-row:4!important;margin:0!important}
 #checkoutModal #checkoutOffer{grid-column:1!important;grid-row:5!important;margin:0!important}
-#checkoutModal .checkout-summary{grid-column:2!important;grid-row:1 / 6!important;position:sticky!important;top:0!important;margin:0!important;padding:22px!important;border-radius:14px!important;background:linear-gradient(155deg,#102b40,#0b2030)!important;border-color:rgba(142,207,255,.28)!important;box-shadow:0 18px 48px rgba(0,0,0,.2)!important}
+#checkoutModal .checkout-summary{grid-column:2!important;grid-row:1 / 6!important;position:sticky!important;top:0!important;align-self:start!important;margin:0!important;padding:22px!important;border-radius:14px!important;background:linear-gradient(155deg,#102b40,#0b2030)!important;border-color:rgba(142,207,255,.28)!important;box-shadow:0 18px 48px rgba(0,0,0,.2)!important}
 #checkoutModal .checkout-summary:before{content:'PRICE DETAILS';display:block;margin:0 0 14px;color:#dff2ff;font-size:11px;font-weight:800;letter-spacing:.16em}
 #checkoutModal .checkout-summary>div{padding:11px 0!important;font-size:13px!important}
 #checkoutModal .checkout-summary .checkout-grand-total{margin-top:10px!important;padding-top:17px!important;font-size:18px!important}
-#checkoutModal .modal-actions{grid-column:2!important;grid-row:6!important;position:static!important;margin:0!important;padding:0!important;background:none!important}
+#checkoutModal .modal-actions{grid-column:2!important;grid-row:6!important;position:sticky!important;bottom:0!important;align-self:end!important;margin:0!important;padding:14px 0 0!important;background:linear-gradient(180deg,transparent,#081724 25%)!important}
 #checkoutModal .modal-actions .btn{width:100%!important;min-height:54px!important;border-radius:8px!important;font-size:11px!important;letter-spacing:.12em!important}
 #checkoutModal .field{min-width:0!important;padding:15px!important;border:1px solid rgba(142,207,255,.15)!important;border-radius:10px!important;background:rgba(10,31,47,.58)!important}
 #checkoutModal .field.full{grid-column:1 / -1!important}
@@ -1379,14 +1380,14 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
  #checkoutModal .checkout-progress{gap:7px;margin-bottom:13px}
  #checkoutModal .checkout-progress-step{gap:5px;font-size:8px;letter-spacing:.07em}
  #checkoutModal .checkout-progress-step span{width:22px;height:22px}
- #checkoutModal #addressForm{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;row-gap:13px!important}
+ #checkoutModal #addressForm{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto auto!important;row-gap:13px!important}
  #checkoutModal #addressForm>.form-grid{grid-column:1!important;grid-row:1!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
  #checkoutModal #checkoutItemsPreview{grid-column:1!important;grid-row:2!important}
  #checkoutModal .checkout-coupon{grid-column:1!important;grid-row:3!important}
  #checkoutModal .checkout-payment{grid-column:1!important;grid-row:4!important}
  #checkoutModal #checkoutOffer{grid-column:1!important;grid-row:5!important}
  #checkoutModal .checkout-summary{grid-column:1!important;grid-row:6!important;position:static!important;padding:17px!important}
- #checkoutModal .modal-actions{grid-column:1!important;grid-row:7!important}
+ #checkoutModal .modal-actions{grid-column:1!important;grid-row:7!important;position:static!important;padding:0!important;background:none!important}
  #checkoutModal .field{padding:12px!important}
  #checkoutModal .checkout-intro{font-size:12px!important;line-height:1.65!important}
 }
