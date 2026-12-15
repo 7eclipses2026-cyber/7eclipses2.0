@@ -1345,7 +1345,7 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 </style>
 
 <style id="7ecl-myntra-inspired-checkout">
-/* Dedicated checkout screen — no centered modal layout */
+/* Dedicated full-screen checkout with the approved two-column flow */
 #checkoutModal{display:none;position:fixed;inset:0;z-index:100000;width:100%;height:100%;min-height:100vh;min-height:100dvh;box-sizing:border-box;align-items:stretch;justify-content:stretch;overflow:hidden;background:#081724;color:#eaf6ff}
 #checkoutModal.show{display:flex}
 #checkoutModal .modal-box{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;max-width:none;max-height:none;margin:0;padding:clamp(18px,3vw,42px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:0;background:radial-gradient(ellipse at 12% 0%,rgba(46,105,140,.16),transparent 42%),#081724;box-shadow:none}
@@ -1358,18 +1358,18 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 #checkoutModal .checkout-progress-step.active{color:#dff3ff}
 #checkoutModal .checkout-progress-step.active span{background:#8ecfff;border-color:#8ecfff;color:#061a29}
 #checkoutModal .checkout-intro{width:min(100%,1180px);margin:0 auto 22px;color:#9eb8c8}
-#checkoutModal #addressForm{width:min(100%,1180px);margin:0 auto;padding:0 0 34px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-rows:auto auto auto auto;align-items:start;column-gap:clamp(20px,3vw,38px);row-gap:16px}
+#checkoutModal #addressForm{width:min(100%,1180px);margin:0 auto;padding:0 0 34px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);grid-template-rows:auto auto auto auto auto;align-items:start;column-gap:clamp(20px,3vw,38px);row-gap:16px}
 #checkoutModal #addressForm>.form-grid{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
-#checkoutModal #checkoutItemsPreview{grid-column:2;grid-row:1;margin:0 0 0}
-#checkoutModal .checkout-summary{grid-column:2;grid-row:2;position:sticky;top:0;align-self:start;margin:0;padding:22px;border-radius:14px;background:linear-gradient(155deg,#102b40,#0b2030);border:1px solid rgba(142,207,255,.28);box-shadow:0 18px 48px rgba(0,0,0,.2)}
+#checkoutModal #checkoutItemsPreview{grid-column:1;grid-row:2;margin:0}
+#checkoutModal .checkout-coupon{grid-column:1;grid-row:3;margin:0}
+#checkoutModal .checkout-payment{grid-column:1;grid-row:4;margin:0}
+#checkoutModal #checkoutOffer{grid-column:1;grid-row:5;margin:0}
+#checkoutModal .checkout-summary{grid-column:2;grid-row:1;position:sticky;top:0;align-self:start;margin:0;padding:22px;border-radius:14px;background:linear-gradient(155deg,#102b40,#0b2030);border:1px solid rgba(142,207,255,.28);box-shadow:0 18px 48px rgba(0,0,0,.2)}
 #checkoutModal .checkout-summary:before{content:'PRICE DETAILS';display:block;margin:0 0 14px;color:#dff2ff;font-size:11px;font-weight:800;letter-spacing:.16em}
 #checkoutModal .checkout-summary>div{padding:11px 0;font-size:13px}
 #checkoutModal .checkout-summary .checkout-grand-total{margin-top:10px;padding-top:17px;font-size:18px}
-#checkoutModal .modal-actions{grid-column:2;grid-row:3;position:sticky;bottom:0;align-self:end;margin:0;padding:14px 0 0;background:linear-gradient(180deg,transparent,#081724 25%)}
+#checkoutModal .modal-actions{grid-column:2;grid-row:2;align-self:start;margin:0;padding:0}
 #checkoutModal .modal-actions .btn{width:100%;min-height:54px;border-radius:8px;font-size:11px;letter-spacing:.12em}
-#checkoutModal .checkout-coupon{grid-column:1;grid-row:2;margin:0}
-#checkoutModal .checkout-payment{grid-column:1;grid-row:3;margin:0}
-#checkoutModal #checkoutOffer{grid-column:1;grid-row:4;margin:0}
 #checkoutModal .field{min-width:0;padding:15px;border:1px solid rgba(142,207,255,.15);border-radius:10px;background:rgba(10,31,47,.58)}
 #checkoutModal .field.full{grid-column:1/-1}
 #checkoutModal input,#checkoutModal textarea{background:#0b2232;border-color:rgba(142,207,255,.28);border-radius:7px;color:#fff}
@@ -1391,7 +1391,7 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
  #checkoutModal .checkout-payment{grid-column:1;grid-row:4}
  #checkoutModal #checkoutOffer{grid-column:1;grid-row:5}
  #checkoutModal .checkout-summary{grid-column:1;grid-row:6;position:static;padding:17px}
- #checkoutModal .modal-actions{grid-column:1;grid-row:7;position:static;padding:0;background:none}
+ #checkoutModal .modal-actions{grid-column:1;grid-row:7;position:static;padding:0}
  #checkoutModal .field{padding:12px}
  #checkoutModal .checkout-intro{font-size:12px;line-height:1.65}
 }
@@ -1548,7 +1548,7 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
   <button type="button" id="zoomClose" aria-label="Close zoom">×</button>
   <img id="zoomImage" src="" alt="Zoomed product image">
   <p id="zoomStory" class="zoom-story" aria-live="polite"></p><p class="zoom-hint">PINCH TO ZOOM · DOUBLE CLICK TO ENLARGE</p>
-</div></div><main id="checkoutModal" aria-label="Secure checkout"><div class="modal-box"><div class="modal-head"><div><div class="kicker">7ECLIPSES · SECURE CHECKOUT</div><h3>Complete your order</h3></div><button class="close" id="modalClose" aria-label="Close checkout">×</button></div><div class="checkout-progress" aria-label="Checkout progress"><div class="checkout-progress-step active"><span>1</span><b>ADDRESS</b></div><i></i><div class="checkout-progress-step active"><span>2</span><b>ORDER REVIEW</b></div><i></i><div class="checkout-progress-step"><span>3</span><b>PAYMENT</b></div></div><p class="size-note checkout-intro">Add your delivery details, review your tees and choose how you would like to pay.</p>
+</div></div><main id="checkoutModal" aria-label="Secure checkout"><div class="modal-box"><div class="modal-head"><div><div class="kicker">7ECLIPSES · SECURE CHECKOUT</div><h3>Complete your order</h3></div><button class="close" id="modalClose" aria-label="Close checkout">×</button></div><div class="checkout-progress" aria-label="Checkout progress"><div class="checkout-progress-step active"><span>1</span><b>BAG</b></div><i></i><div class="checkout-progress-step active"><span>2</span><b>ADDRESS</b></div><i></i><div class="checkout-progress-step"><span>3</span><b>PAYMENT</b></div></div><p class="size-note checkout-intro">Add your delivery details, review your tees and choose how you would like to pay.</p>
 <form id="addressForm"><div class="form-grid"><div class="field"><label>Full name *</label><input name="name" required autocomplete="name"></div><div class="field"><label>Email address *</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Phone number *</label><input name="phone" required type="tel" autocomplete="tel" pattern="[0-9+ ()-]{8,16}"></div><div class="field full"><label>Full address *</label><textarea name="address" required autocomplete="street-address"></textarea></div><div class="field"><label>City *</label><input name="city" required autocomplete="address-level2"></div><div class="field"><label>PIN code *</label><input name="pin" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="postal-code"></div><div class="field full"><label>Landmark / notes (optional)</label><input name="notes"></div></div>
 <div id="checkoutItemsPreview" class="checkout-items-preview" aria-label="Items in your order"><div class="checkout-items-heading"><span>Your selected tees</span><span id="checkoutItemsCount"></span></div><div id="checkoutItemsList"></div></div><div class="checkout-coupon"><strong>Have a coupon?</strong><div class="coupon-entry"><input id="couponCode" type="text" maxlength="24" placeholder="Enter coupon code" autocomplete="off" aria-label="Coupon code"><button type="button" class="btn" id="applyCouponBtn">Apply</button></div><p id="couponMessage" aria-live="polite">Use <b>7ECLIPSES10</b> for an extra 10% off with UPI / online payment only.</p></div><div class="checkout-payment"><strong>Choose payment method</strong><label class="payment-option"><input type="radio" name="paymentMethod" value="upi" checked> <span><b>UPI / Online payment</b><small>Pay securely using Razorpay</small></span></label><label class="payment-option"><input type="radio" name="paymentMethod" value="cod"> <span><b>Cash on Delivery</b><small>Pay when your order arrives</small></span></label></div><div id="checkoutOffer" class="checkout-offer" aria-live="polite"></div><div class="checkout-summary"><div><span>T-shirt subtotal</span><b id="checkoutSubtotal">₹599</b></div><div><span id="checkoutChargeLabel">Delivery charge</span><b id="checkoutCharge">₹40</b></div><div class="checkout-grand-total"><span>Total to pay</span><b id="checkoutTotal">₹639</b></div></div><div class="modal-actions"><button class="btn" type="submit" id="placeOrderBtn">Place Order</button></div></form></div></main>
 <div class="modal" id="thankYouModal"><div class="modal-box"><div class="kicker">7ECLIPSES · ORDER RECEIVED</div><h3 style="font-size:30px;margin:12px 0">Thank you for shopping with us!</h3><p>Your order has been placed. We’ll contact you soon with the next steps.</p><p id="thankYouOrderId" style="font-weight:700;margin:18px 0"></p><div class="modal-actions"><a class="btn" id="thankYouWhatsApp" href="https://wa.me/919220657676" target="_blank" rel="noopener">Chat with us on WhatsApp</a><button class="btn outline" type="button" id="continueShopping">Continue Diving in the Ocean</button></div></div></div>
