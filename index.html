@@ -1397,6 +1397,35 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 }
 @media(max-width:380px){#checkoutModal .checkout-progress-step b{font-size:7px}#checkoutModal .checkout-progress{gap:5px}}
 </style>
+<style id="7ecl-ocean-two-column-layout">
+/* Ocean / bag drawer: details on left, actual selected tees on right */
+#cartDrawer{width:min(1040px,96vw);height:100dvh;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;border-left:1px solid rgba(142,207,255,.38)}
+#cartDrawer .drawer-head{grid-column:1/-1;grid-row:1;min-width:0}
+#cartDrawer .cart-foot{grid-column:1;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:0;border-right:1px solid rgba(142,207,255,.2);box-shadow:none}
+#cartDrawer .cart-items{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 28px 28px}
+#cartDrawer .cart-item{grid-template-columns:104px minmax(0,1fr) auto;gap:16px}
+#cartDrawer .mini-tee{width:104px;height:124px}
+#cartDrawer .cart-foot .bag-coupon{margin-top:2px}
+@media(max-width:760px){
+ #cartDrawer{width:100%;max-width:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;border-left:0}
+ #cartDrawer .drawer-head{flex:0 0 auto;padding:17px 18px}
+ #cartDrawer .cart-items{order:1;flex:1 1 auto;min-height:150px;overflow-y:auto;padding:8px 18px 16px}
+ #cartDrawer .cart-foot{order:2;flex:0 0 auto;max-height:48%;overflow-y:auto;padding:13px 18px max(18px,env(safe-area-inset-bottom));border-top:1px solid rgba(142,207,255,.26);border-right:0;box-shadow:0 -10px 30px rgba(0,8,17,.28)}
+ #cartDrawer .cart-item{grid-template-columns:78px minmax(0,1fr) auto;gap:12px;padding:13px 0}
+ #cartDrawer .mini-tee{width:78px;height:96px}
+ #cartDrawer .bag-coupon{padding:10px 12px;margin-bottom:10px}
+ #cartDrawer .gift-note{margin-bottom:10px;padding:10px 12px}
+ #cartDrawer .cart-line{padding:6px 0}
+ #cartDrawer .cart-line.total{padding:10px 0 12px}
+ #cartDrawer #checkoutBtn{min-height:48px}
+}
+@media(max-width:380px){
+ #cartDrawer .cart-foot{max-height:52%;padding-left:14px;padding-right:14px}
+ #cartDrawer .cart-items{padding-left:14px;padding-right:14px}
+ #cartDrawer .cart-item{grid-template-columns:68px minmax(0,1fr) auto;gap:9px}
+ #cartDrawer .mini-tee{width:68px;height:84px}
+}
+</style>
 </head>
 <body>
 <div class="announcement">A DEEP REMINDER: BE YOURSELF. ALWAYS.</div>
