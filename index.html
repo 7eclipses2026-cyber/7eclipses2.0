@@ -2832,7 +2832,11 @@ renderProducts();updateCart();
           <div id="myOrderDetails" aria-live="polite"><p class="my-orders-empty">Choose an order ID to see its details.</p></div>
         </section>
         <section id="stockPanel" class="account-panel">
-          <div class="stock-manager-heading"><div><h3>Stock & Product Manager</h3><p>Add products, create future categories, set prices and manage stock. Published products appear in the shop automatically.</p></div><div class="stock-heading-actions"><button type="button" id="openStockRequestsBtn" class="stock-requests-toggle">Stock Requests</button><span class="stock-owner-label">OWNER ACCESS</span></div></div>
+          <div class="stock-manager-heading"><div><h3>Stock & Product Manager</h3><p>Add products, create future categories, set prices and manage stock. Published products appear in the shop automatically.</p></div><div class="stock-heading-actions"><button type="button" id="openStockRequestsBtn" class="stock-requests-toggle">Stock Requests</button><button type="button" id="openServiceRequestsBtn" class="stock-requests-toggle" hidden>Order Requests</button><span class="stock-owner-label">OWNER ACCESS</span></div></div>
+        <section id="serviceRequestsPanel" class="stock-requests-panel" hidden>
+          <div class="stock-requests-title"><div><h4>Order cancellation, return & exchange requests</h4><p>Review customer requests. Decisions are saved before WhatsApp opens.</p></div><button type="button" id="backFromServiceRequestsBtn" class="stock-requests-back">← Back to stock</button></div>
+          <div id="serviceRequestsList" class="stock-requests-list" aria-live="polite"><p class="stock-form-hint">Open this panel to load pending requests.</p></div>
+        </section>
         <section id="stockRequestsPanel" class="stock-requests-panel" hidden>
           <div class="stock-requests-title"><div><h4>Customer restock requests</h4><p>Popular designs appear first. Variant requests show the colour and size customers asked for.</p></div><button type="button" id="backToStockManagerBtn" class="stock-requests-back">← Back to stock</button></div>
           <div id="stockRequestsList" class="stock-requests-list" aria-live="polite"><p class="stock-form-hint">Loading customer requests…</p></div>
@@ -3281,7 +3285,7 @@ renderProducts();updateCart();
       date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   }
 
-  async function callOrdersApi(action, orderId) {
+  async function callOrdersApi(action, orderId, extra = {}) {
     if (!currentUser) throw new Error("Please log in to view your orders.");
     const token = await currentUser.getIdToken();
     const response = await fetch("/api/orders", {
@@ -3290,7 +3294,7 @@ renderProducts();updateCart();
         "Content-Type": "application/json",
         "Authorization": "Bearer " + token
       },
-      body: JSON.stringify({ action, ...(orderId ? { orderId } : {}) })
+      body: JSON.stringify({ action, ...(orderId ? { orderId } : {}), ...extra })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success) {
@@ -3443,6 +3447,62 @@ renderProducts();updateCart();
   const stockRequestMessage = document.getElementById("stockRequestMessage");
   const stockRequestSubmit = document.getElementById("stockRequestSubmit");
   const stockRequestsPanel = document.getElementById("stockRequestsPanel");
+  const serviceRequestsPanel = document.getElementById("serviceRequestsPanel");
+  const serviceRequestsList = document.getElementById("serviceRequestsList");
+  const openServiceRequestsBtn = document.getElementById("openServiceRequestsBtn");
+  const backFromServiceRequestsBtn = document.getElementById("backFromServiceRequestsBtn");
+
+  async function loadServiceRequests() {
+    if (!isStockOwner() || !serviceRequestsList) return;
+    serviceRequestsList.innerHTML = '<p class="stock-form-hint">Loading order requests…</p>';
+    try {
+      const result = await callOrdersApi("adminGetServiceRequests");
+      const requests = Array.isArray(result.requests) ? result.requests : [];
+      serviceRequestsList.innerHTML = requests.length ? requests.map(item => {
+        const id = escapeOrderHtml(item.orderId);
+        return '<article class="stock-request-item"><div class="stock-request-item-head"><strong>' + id + ' · ' + escapeOrderHtml(item.requestType) + '</strong><span>' + escapeOrderHtml(item.decision || "Pending") + '</span></div><p><b>' + escapeOrderHtml(item.name || "Customer") + '</b> · ' + escapeOrderHtml(item.email || "") + '<br>' + escapeOrderHtml(item.product || "") + ' · ' + escapeOrderHtml(item.color || "") + ' · ' + escapeOrderHtml(item.size || "") + '<br>Reason: ' + escapeOrderHtml(item.reason || "") + '</p><label>Decision note <input type="text" maxlength="500" data-service-note="' + id + '" placeholder="Optional note for customer"></label><div class="stock-heading-actions"><button type="button" class="stock-add-button" data-service-decision="Approved" data-service-order="' + id + '">Approve</button><button type="button" class="stock-requests-toggle" data-service-decision="Rejected" data-service-order="' + id + '">Reject</button></div></article>';
+      }).join("") : '<p class="stock-form-hint">No pending order requests.</p>';
+    } catch (error) {
+      serviceRequestsList.textContent = error.message || "Could not load order requests.";
+    }
+  }
+
+  if (openServiceRequestsBtn) openServiceRequestsBtn.addEventListener("click", async () => {
+    if (!isStockOwner()) return;
+    serviceRequestsPanel.hidden = false;
+    if (stockRequestsPanel) stockRequestsPanel.hidden = true;
+    document.querySelectorAll("#stockPanel > .stock-add-product, #stockPanel > #stockManagerMessage, #stockPanel > #stockManagerRows").forEach(el => el.hidden = true);
+    await loadServiceRequests();
+  });
+  if (backFromServiceRequestsBtn) backFromServiceRequestsBtn.addEventListener("click", () => {
+    serviceRequestsPanel.hidden = true;
+    resetStockManagerView();
+  });
+  if (serviceRequestsList) serviceRequestsList.addEventListener("click", async event => {
+    const button = event.target.closest("[data-service-decision]");
+    if (!button || !isStockOwner()) return;
+    const orderId = button.getAttribute("data-service-order");
+    const decision = button.getAttribute("data-service-decision");
+    const noteInput = serviceRequestsList.querySelector('[data-service-note="' + orderId + '"]');
+    button.disabled = true;
+    try {
+      const result = await callOrdersApi("adminDecideServiceRequest", orderId, { decision, note: noteInput?.value || "" });
+      const req = result.request || {};
+      const message = [
+        "Hello " + (req.name || "7ECLIPSES customer") + ",",
+        "Your " + String(req.requestType || "order").toLowerCase() + " request for order " + orderId + " has been " + decision.toLowerCase() + ".",
+        "Product: " + (req.product || ""),
+        "Decision note: " + (req.note || "Please contact us if you need clarification."),
+        decision === "Approved" && String(req.requestType).toLowerCase() !== "exchange" ? "Any applicable refund will be processed separately; this message does not confirm a refund." : ""
+      ].filter(Boolean).join("\n");
+      await loadServiceRequests();
+      window.open("https://wa.me/" + String(req.phone || "").replace(/\D/g, "") + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
+    } catch (error) {
+      button.disabled = false;
+      alert(error.message || "Could not save this decision.");
+    }
+  });
+
   const stockRequestsList = document.getElementById("stockRequestsList");
   const openStockRequestsBtn = document.getElementById("openStockRequestsBtn");
   const backToStockManagerBtn = document.getElementById("backToStockManagerBtn");
@@ -4106,6 +4166,16 @@ renderProducts();updateCart();
   });
 
   loadMyOrdersBtn.addEventListener("click", loadMyOrders);
+  async function submitCustomerServiceRequest(order, requestType, reason) {
+    try {
+      await callOrdersApi("submitServiceRequest", order.orderId, { requestType, reason });
+      showMessage("Your " + requestType.toLowerCase() + " request has been submitted for review. We will contact you after a decision.");
+      await loadMyOrders();
+    } catch (error) {
+      showMessage(error.message || "We couldn't submit your request. Please try again.");
+    }
+  }
+
   myOrderDetails.addEventListener("click", event => {
     const button = event.target.closest("[data-order-request]");
     if (!button) return;
@@ -4129,34 +4199,8 @@ renderProducts();updateCart();
       showMessage("Please enter a reason for your request.");
       return;
     }
-    openOrderRequestWhatsApp(order, requestType, reason.trim());
+    submitCustomerServiceRequest(order, requestType, reason.trim());
   });
-
-  function openOrderRequestWhatsApp(order, requestType, reason) {
-    const paymentReference = order.paymentReference || order.transactionId || order.razorpayPaymentId || "Not shown in order details";
-    const amountPaid = order.amountPaid || order.totalAmount || order.total || order.amount || "Please confirm";
-    const message = [
-      "Hello 7ECLIPSES, I would like to request a " + requestType.toLowerCase() + ".",
-      "",
-      "Order ID: " + (order.orderId || ""),
-      "Customer name: " + (currentUser.displayName || "Please confirm"),
-      "Registered email: " + (currentUser.email || "Please confirm"),
-      "Product: " + (order.product || "Please confirm"),
-      "Colour: " + (order.color || "Not available"),
-      "Size: " + (order.size || "Not available"),
-      "Quantity: " + (order.quantity || "1"),
-      "Order status: " + (order.status || "Not available"),
-      "Payment method: " + (order.payment || "Not available"),
-      "Payment status: " + (order.paymentStatus || order.payment_status || "Please confirm"),
-      "Order amount: " + amountPaid,
-      "Payment reference: " + paymentReference,
-      "Reason: " + reason,
-      "",
-      requestType === "Cancellation" ? "I understand this request is subject to the 7ECLIPSES cancellation policy. If this is a 7ECLIPSES error, I will attach photos or an unboxing video as proof." : "Please review my request under the 7ECLIPSES policy."
-    ].join("\n");
-    const whatsappUrl = "https://wa.me/919582763188?text=" + encodeURIComponent(message);
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-  }
 
   myOrderDetails.addEventListener("submit", event => {
     const form = event.target.closest("[data-cancel-request-form]");
@@ -4172,7 +4216,7 @@ renderProducts();updateCart();
       showMessage("Please select one cancellation condition.");
       return;
     }
-    openOrderRequestWhatsApp(order, "Cancellation", reason);
+    submitCustomerServiceRequest(order, "Cancellation", reason);
   });
 
   onAuthStateChanged(auth, async user => {
@@ -4230,6 +4274,7 @@ renderProducts();updateCart();
     if (stockManagerNavButton) stockManagerNavButton.hidden = !hasStockAccess;
     if (stockTab) stockTab.hidden = !hasStockAccess;
     if (stockManagersAdminPanel) stockManagersAdminPanel.hidden = !isStockOwner();
+    if (openServiceRequestsBtn) openServiceRequestsBtn.hidden = !isStockOwner();
     if (isStockOwner()) startStockManagersListener();
     window.dispatchEvent(new CustomEvent("bora-auth-changed", { detail: { signedIn: true, uid: user.uid } }));
     loadMyOrders();
