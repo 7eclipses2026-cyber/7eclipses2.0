@@ -1753,7 +1753,9 @@ function card(p){
   </article>`;
 }
 let wishlist = JSON.parse(localStorage.getItem("7eclipsesWishlist") || "[]");
+let productCatalogueReady = false;
   function renderProducts(filter="all"){
+if (!productCatalogueReady) { grid.innerHTML = '<p class="empty" role="status">Loading the latest collection…</p>'; return; }
 grid.innerHTML=products.filter(p=>!p.deleted&&p.active!==false&&p.status!=="hidden"&&(filter==="all"||p.group===filter)).sort((a,b)=>Number((b.badges||[]).includes("featured"))-Number((a.badges||[]).includes("featured"))).map(card).join("");
 // One delegated handler survives every product-grid refresh and opens details from the photo, title, or card background.
 grid.onclick = event => { const target = event.target instanceof Element ? event.target : event.target?.parentElement; const productCard = target?.closest(".product-card"); if (!productCard || target?.closest("button, a, input, select, textarea")) return; openProductViewer(productCard.dataset.product); };
@@ -2915,6 +2917,14 @@ renderProducts();updateCart();
 
   // Public product catalogue: owner-created products and launch settings sync to every visitor.
   onSnapshot(collection(db, "products"), snapshot => {
+    // Ignore Firestore's initial local-cache snapshot: it can contain products
+    // that were already archived/deleted on the server. Render only after the
+    // server confirms the current catalogue.
+    if (snapshot.metadata?.fromCache) {
+      productCatalogueReady = false;
+      renderProducts();
+      return;
+    }
     snapshot.forEach(item => {
       const data = item.data();
       const productId = Number(data.id || item.id);
@@ -2927,10 +2937,15 @@ renderProducts();updateCart();
       if (existing >= 0) products[existing] = product;
       else products.push(product);
     });
+    productCatalogueReady = true;
     renderProducts();
     if (typeof updateCart === "function") updateCart();
     if (stockTab && canManageStock() && document.getElementById("stockPanel")?.classList.contains("active")) renderStockManager();
-  }, error => console.error("Product catalogue listener failed:", error));
+  }, error => {
+    console.error("Product catalogue listener failed:", error);
+    productCatalogueReady = false;
+    renderProducts();
+  });
 
   let currentUser = null;
   let shoppingUnsubscribe = null;
