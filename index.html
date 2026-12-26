@@ -1754,7 +1754,7 @@ function card(p){
 }
 let wishlist = JSON.parse(localStorage.getItem("7eclipsesWishlist") || "[]");
   function renderProducts(filter="all"){
-grid.innerHTML=products.filter(p=>p.active!==false&&p.status!=="hidden"&&(filter==="all"||p.group===filter)).sort((a,b)=>Number((b.badges||[]).includes("featured"))-Number((a.badges||[]).includes("featured"))).map(card).join("");
+grid.innerHTML=products.filter(p=>!p.deleted&&p.active!==false&&p.status!=="hidden"&&(filter==="all"||p.group===filter)).sort((a,b)=>Number((b.badges||[]).includes("featured"))-Number((a.badges||[]).includes("featured"))).map(card).join("");
 // One delegated handler survives every product-grid refresh and opens details from the photo, title, or card background.
 grid.onclick = event => { const target = event.target instanceof Element ? event.target : event.target?.parentElement; const productCard = target?.closest(".product-card"); if (!productCard || target?.closest("button, a, input, select, textarea")) return; openProductViewer(productCard.dataset.product); };
 grid.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openProductViewer(b.dataset.add));grid.querySelectorAll("[data-wishlist]").forEach(b=>{
@@ -3689,7 +3689,7 @@ renderProducts();updateCart();
     if (!canManageStock()) return;
     if (!inventoryReady) { stockMessage.textContent = "Connecting to live inventory…"; return; }
     stockMessage.textContent = "Choose a product, then a colour, to view and update sizes and quantities.";
-    stockRows.innerHTML = products.map(product => {
+    stockRows.innerHTML = products.filter(product => !product.deleted).map(product => {
       const colors = product.colors || ["Default"], sizes = product.sizes || (product.isCustom ? ["One size"] : ["S","M","L","XL"]);
       const variants = colors.map(color => {
         const sizeRows = sizes.map(size => {
@@ -3709,9 +3709,86 @@ renderProducts();updateCart();
       return '<details class="stock-product-group"><summary class="stock-product-summary"><span class="stock-product-name">' + escapeOrderHtml(product.name) + '</span><span class="stock-product-price">' + rupee(Number(product.price || 599)) + '</span></summary><div class="stock-product-content">' +
         '<div class="stock-product-actions"><label>Status <select data-product-status="' + product.id + '">' + statusOptions.map(([v,label]) => '<option value="' + v + '"' + ((product.status || "available")===v ? " selected" : "") + '>' + label + '</option>').join("") + '</select></label>' +
         '<label>Badges <select multiple size="4" data-product-badges="' + product.id + '">' + [["new-launch","New Launch"],["featured","Featured"],["limited-edition","Limited Edition"],["sale","Sale"]].map(([v,label]) => '<option value="' + v + '"' + ((product.badges||[]).includes(v) ? " selected" : "") + '>' + label + '</option>').join("") + '</select></label>' +
-        '<button type="button" class="stock-hide" data-stock-toggle="' + product.id + '">' + (product.active===false ? "Show in shop" : "Hide from shop") + '</button><button type="button" class="stock-upload-button" data-gallery-toggle="' + product.id + '">Manage photos (' + productPhotos.length + ')</button></div>' + photoManager + '<div class="stock-colour-list">' + variants + '</div></div></details>';
+        '<button type="button" class="stock-upload-button" data-product-edit-toggle="' + product.id + '">Edit product</button><button type="button" class="stock-hide" data-product-delete="' + product.id + '">Delete product</button><label>Status <select data-product-status="' + product.id + '">' + statusOptions.map(([v,label]) => '<option value="' + v + '"' + ((product.status || "available")===v ? " selected" : "") + '>' + (v==="hidden" ? "Draft / hidden" : label) + '</option>').join("") + '</select></label><button type="button" class="stock-upload-button" data-gallery-toggle="' + product.id + '">Manage photos (' + productPhotos.length + ')</button></div>' +
+        '<form class="stock-product-edit-form" data-product-edit-form="' + product.id + '" hidden><div class="stock-product-edit-grid">' +
+        '<label>Product name<input data-edit-name type="text" maxlength="100" value="' + escapeOrderHtml(product.name || "") + '" required></label>' +
+        '<label>Category<input data-edit-category type="text" maxlength="60" value="' + escapeOrderHtml(product.category || product.group || "T-shirt") + '" required></label>' +
+        '<label>Price (₹)<input data-edit-price type="number" min="1" max="1000000" step="1" value="' + Number(product.price || 599) + '" required></label>' +
+        '<label>Sale price (₹)<input data-edit-sale-price type="number" min="0" max="1000000" step="1" value="' + Number(product.salePrice || 0) + '" placeholder="0 = no sale"></label>' +
+        '<label class="stock-edit-wide">Description<textarea data-edit-description rows="2" maxlength="500">' + escapeOrderHtml(product.description || "") + '</textarea></label>' +
+        '<label>Colours (comma separated)<input data-edit-colors type="text" value="' + escapeOrderHtml((product.colors || ["Default"]).join(", ")) + '" required></label>' +
+        '<label>Sizes / variants (comma separated)<input data-edit-sizes type="text" value="' + escapeOrderHtml((product.sizes || (product.isCustom ? ["One size"] : ["S","M","L","XL"])).join(", ")) + '" required></label>' +
+        '</div><div class="stock-product-edit-actions"><button type="button" class="stock-upload-button" data-product-edit-save="' + product.id + '">Save product details</button><button type="button" class="stock-image-remove" data-product-edit-cancel="' + product.id + '">Cancel</button></div></form>' + photoManager + '<div class="stock-colour-list">' + variants + '</div></div></details>';
     }).join("");
-  }  stockRows.addEventListener("change", async event => {
+  }  stockRows.addEventListener("click", async event => {
+    const toggleEditor = event.target.closest("[data-product-edit-toggle]");
+    if (toggleEditor) {
+      const id = toggleEditor.dataset.productEditToggle;
+      const form = stockRows.querySelector('[data-product-edit-form="' + id + '"]');
+      if (form) { form.hidden = !form.hidden; toggleEditor.textContent = form.hidden ? "Edit product" : "Close editor"; }
+      return;
+    }
+    const cancelEditor = event.target.closest("[data-product-edit-cancel]");
+    if (cancelEditor) {
+      const id = cancelEditor.dataset.productEditCancel;
+      const form = stockRows.querySelector('[data-product-edit-form="' + id + '"]');
+      if (form) form.hidden = true;
+      const toggle = stockRows.querySelector('[data-product-edit-toggle="' + id + '"]');
+      if (toggle) toggle.textContent = "Edit product";
+      return;
+    }
+    const saveEditor = event.target.closest("[data-product-edit-save]");
+    if (saveEditor) {
+      const product = products.find(item => Number(item.id) === Number(saveEditor.dataset.productEditSave));
+      const form = stockRows.querySelector('[data-product-edit-form="' + saveEditor.dataset.productEditSave + '"]');
+      if (!product || !form || !canManageStock()) return;
+      const read = selector => form.querySelector(selector)?.value.trim() || "";
+      const name = read("[data-edit-name]");
+      const category = read("[data-edit-category]");
+      const price = Number(read("[data-edit-price]"));
+      const salePrice = Number(read("[data-edit-sale-price]")) || 0;
+      const description = read("[data-edit-description]");
+      const colors = read("[data-edit-colors]").split(",").map(value => value.trim()).filter(Boolean);
+      const sizes = read("[data-edit-sizes]").split(",").map(value => value.trim()).filter(Boolean);
+      if (!name || !category || !Number.isFinite(price) || price < 1 || price > 1000000) { stockMessage.textContent = "Enter a product name, category and valid price."; return; }
+      if (!colors.length || colors.length > 12 || colors.some(value => value.length > 30) || !sizes.length || sizes.length > 20 || sizes.some(value => value.length > 30)) { stockMessage.textContent = "Add 1–12 colours and 1–20 sizes/variants (maximum 30 characters each)."; return; }
+      if (salePrice && salePrice >= price) { stockMessage.textContent = "Sale price must be lower than the regular price."; return; }
+      const oldImages = product.images || {};
+      const images = Object.fromEntries(colors.map(color => [color, oldImages[color] || product.image || product.galleryImages?.[0] || ""]));
+      saveEditor.disabled = true; saveEditor.textContent = "Saving…";
+      try {
+        await saveStockProductSettings(product,{name,category,group:stockToken(category),price,salePrice:salePrice || null,description,colors,sizes,images});
+        stockMessage.textContent = "Product listing updated and verified: " + name + ".";
+        const currentForm = stockRows.querySelector('[data-product-edit-form="' + product.id + '"]');
+        if (currentForm) currentForm.hidden = true;
+      } catch(error) {
+        console.error("Product listing edit failed:",error);
+        stockMessage.textContent = "Could not save product details: " + (error.message || "Please try again.");
+      } finally {
+        const currentButton = stockRows.querySelector('[data-product-edit-save="' + product.id + '"]');
+        if (currentButton) { currentButton.disabled = false; currentButton.textContent = "Save product details"; }
+      }
+      return;
+    }
+    const deleteButton = event.target.closest("[data-product-delete]");
+    if (deleteButton) {
+      const product = products.find(item => Number(item.id) === Number(deleteButton.dataset.productDelete));
+      if (!product || !canManageStock()) return;
+      if (!confirm('Remove "' + product.name + '" from the shop? This archives the listing and keeps existing order and inventory records.')) return;
+      deleteButton.disabled = true; deleteButton.textContent = "Removing…";
+      try {
+        await saveStockProductSettings(product,{deleted:true,active:false,status:"hidden"});
+        stockMessage.textContent = product.name + " has been removed from the shop. Existing orders and inventory records are preserved.";
+        renderStockManager();
+      } catch(error) {
+        console.error("Product archive failed:",error);
+        stockMessage.textContent = "Could not remove product: " + (error.message || "Please try again.");
+        deleteButton.disabled = false; deleteButton.textContent = "Delete product";
+      }
+      return;
+    }
+  });
+  stockRows.addEventListener("change", async event => {
     const statusSelect = event.target.closest("[data-product-status]");
     const badgesSelect = event.target.closest("[data-product-badges]");
     if (!statusSelect && !badgesSelect) return;
@@ -5168,6 +5245,19 @@ a:focus-visible,
 .stock-photo-manager{margin:12px 0;padding:14px;border:1px solid #d9e0e8;border-radius:12px;background:#f8fafc}.stock-photo-manager[hidden]{display:none}.stock-photo-manager-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;color:#142b43}.stock-photo-manager-head span,.stock-photo-status{font-size:12px;color:#53677b}.stock-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin:10px 0 14px}.stock-photo-grid figure{position:relative;margin:0;aspect-ratio:1;border:1px solid #dce3ea;border-radius:9px;overflow:hidden;background:#fff}.stock-photo-grid img{width:100%;height:100%;object-fit:cover}.stock-photo-grid figure button{position:absolute;top:4px;right:4px;width:25px;height:25px;border:0;border-radius:50%;background:#142b43;color:#fff;font-size:18px;line-height:1;cursor:pointer}.stock-photo-manager .stock-upload-hint{margin:8px 0 0}.stock-photo-status{min-height:18px;margin:8px 0 0}@media(max-width:600px){.stock-photo-manager{padding:10px}.stock-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
+
+<style id="7e-stock-product-editor">
+#stockPanel .stock-product-edit-form{margin:12px 0;padding:16px;border:1px solid #cbd8e6;border-radius:11px;background:#f5f8fc}
+#stockPanel .stock-product-edit-form[hidden]{display:none!important}
+#stockPanel .stock-product-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#stockPanel .stock-product-edit-grid label{display:grid;gap:6px;font-size:12px;font-weight:700}
+#stockPanel .stock-product-edit-grid input,#stockPanel .stock-product-edit-grid textarea{width:100%;min-width:0;padding:10px;font:inherit;font-size:13px}
+#stockPanel .stock-edit-wide{grid-column:1/-1}
+#stockPanel .stock-product-edit-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+#stockPanel .stock-product-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#stockPanel [data-product-delete]{background:#fff!important;color:#9d3030!important;border:1px solid #d8aaaa!important}
+@media(max-width:600px){#stockPanel .stock-product-edit-grid{grid-template-columns:1fr}#stockPanel .stock-edit-wide{grid-column:auto}}
+</style>
 
 <style id="7e-stock-manager-fullscreen">
 /* Stock Manager is a focused workspace: fill the viewport and fully cover
