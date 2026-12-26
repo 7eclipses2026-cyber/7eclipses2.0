@@ -45,7 +45,31 @@ module.exports = async function handler(req, res) {
     const action = String(req.body?.action || "");
     const payload = { action, email: customer.email, secret };
 
-    if (action === "cancelOrder") {
+    const ownerEmail = "7eclipses2026@gmail.com";
+    if (action === "submitServiceRequest") {
+      payload.orderId = String(req.body?.orderId || "").trim();
+      payload.requestType = String(req.body?.requestType || "").trim();
+      payload.reason = String(req.body?.reason || "").trim().slice(0, 1000);
+      if (!/^7E-[0-9]{10,}$/.test(payload.orderId) ||
+          !["Cancellation", "Return", "Exchange"].includes(payload.requestType) ||
+          !payload.reason) {
+        return res.status(400).json({ error: "Please provide a valid order, request type and reason." });
+      }
+    } else if (action === "adminGetServiceRequests" || action === "adminDecideServiceRequest") {
+      if (customer.email !== ownerEmail) {
+        return res.status(403).json({ error: "Owner access is required." });
+      }
+      payload.ownerEmail = customer.email;
+      if (action === "adminDecideServiceRequest") {
+        payload.orderId = String(req.body?.orderId || "").trim();
+        payload.decision = String(req.body?.decision || "").trim();
+        payload.note = String(req.body?.note || "").trim().slice(0, 500);
+        if (!/^7E-[0-9]{10,}$/.test(payload.orderId) ||
+            !["Approved", "Rejected"].includes(payload.decision)) {
+          return res.status(400).json({ error: "Invalid request decision." });
+        }
+      }
+    } else if (action === "cancelOrder") {
       payload.orderId = String(req.body?.orderId || "").trim();
       if (!/^7E-[0-9]{10,}$/.test(payload.orderId)) {
         return res.status(400).json({ error: "Please select a valid order." });
