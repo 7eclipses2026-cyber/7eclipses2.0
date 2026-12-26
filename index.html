@@ -2381,7 +2381,7 @@ function buildSheetOrder(d, method) {
   const t = checkoutTotals(method);
   return {
     orderId: "7E-" + Date.now(),
-    email: String(d.email || window.customerAccountEmail || "").trim(),
+    email: String(window.customerAccountEmail || d.email || "").trim(),
     name: d.name,
     phone: d.phone,
     address: [d.address, d.city, d.pin, d.notes].filter(Boolean).join(", "),
