@@ -2548,8 +2548,10 @@ renderProducts();updateCart();
   .my-order-detail{font-size:11px;line-height:1.65;color:#d4cbdc;margin:8px 0 0;overflow-wrap:anywhere}
   .my-order-track{display:inline-block;margin-top:7px;padding:8px 12px;border-radius:7px;background:#c9a9e8;color:#17151e!important;font-size:11px;font-weight:700;text-decoration:none}
   .my-order-track:hover{background:#e1cafa}
-  .my-order-card .my-order-cancel{margin:10px 0 0;padding:8px 11px;font-size:10px;background:transparent;color:#ffb7c1;border-color:#a65c70}
-  .my-order-card .my-order-cancel:disabled{opacity:.55;cursor:not-allowed}
+  .my-order-request-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .my-order-card .my-order-cancel,.my-order-card .my-order-request{margin:0;padding:8px 11px;font-size:10px;background:transparent;color:#ffcf9e;border-color:rgba(255,207,158,.55)}
+  .my-order-card .my-order-cancel:disabled,.my-order-card .my-order-request:disabled{opacity:.55;cursor:not-allowed}
+  .my-order-request-note{font-size:10px;line-height:1.5;color:#b8aeca;margin:9px 0 0}
   .my-orders-empty{font-size:12px;line-height:1.6;color:#b8aeca;padding:12px 0;margin:0}
   @media(max-width:480px){.account-box{padding:22px 17px}.my-order-top{flex-direction:column}.my-order-status{text-align:left}}
   .my-order-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
@@ -3257,11 +3259,15 @@ renderProducts();updateCart();
     })[char]);
   }
 
-  function orderCanBeCancelled(order) {
+  function orderCanRequestCancellation(order) {
     const status = String(order.status || "Processing").toLowerCase();
     const tracking = String(order.trackingStatus || "").toLowerCase();
-    const blocked = ["shipped", "out for delivery", "delivered", "cancelled", "cancellation requested"];
-    return !blocked.some(word => status.includes(word) || tracking.includes(word));
+    const blocked = ["dispatch", "shipped", "out for delivery", "delivered", "cancelled", "cancellation requested"];
+    const placedAt = new Date(order.timestamp);
+    const withinTwoDays = !Number.isNaN(placedAt.getTime()) &&
+      Date.now() - placedAt.getTime() >= 0 &&
+      Date.now() - placedAt.getTime() <= 2 * 24 * 60 * 60 * 1000;
+    return withinTwoDays && !blocked.some(word => status.includes(word) || tracking.includes(word));
   }
 
   function formatOrderDate(value) {
@@ -3307,15 +3313,26 @@ renderProducts();updateCart();
       ? 'Tracking ID: <strong>' + escapeOrderHtml(trackingId) + '</strong><br><a class="my-order-track" href="https://www.delhivery.com/tracking?uniqueIdentifier=' + encodeURIComponent(trackingId) + '" target="_blank" rel="noopener noreferrer">Track My Order ↗</a>'
       : 'Tracking ID not added yet';
     const trackingStatus = order.trackingStatus ? " · " + escapeOrderHtml(order.trackingStatus) : "";
-    const canCancel = orderCanBeCancelled(order);
+    const canCancel = orderCanRequestCancellation(order);
+    const paymentStatus = order.paymentStatus || order.payment_status || "";
+    const paymentReference = order.paymentReference || order.transactionId || order.razorpayPaymentId || "";
+    const amountPaid = order.amountPaid || order.totalAmount || order.total || order.amount || "";
     myOrderDetails.innerHTML = '<article class="my-order-card my-order-selected">' +
       '<div class="my-order-top"><strong class="my-order-id">Order ID: ' + id + '</strong><span class="my-order-status">' + status + '</span></div>' +
       '<p class="my-order-detail"><strong>' + product + '</strong><br>' +
       (variant ? variant + '<br>' : '') +
       'Quantity: ' + escapeOrderHtml(order.quantity || "1") + '<br>' +
-      'Payment: ' + escapeOrderHtml(order.payment || "Not available") + '<br>' +
+      'Payment method: ' + escapeOrderHtml(order.payment || "Not available") + '<br>' +
+      (paymentStatus ? 'Payment status: ' + escapeOrderHtml(paymentStatus) + '<br>' : '') +
+      (amountPaid !== "" ? 'Order amount: ' + escapeOrderHtml(amountPaid) + '<br>' : '') +
+      (paymentReference ? 'Payment reference: ' + escapeOrderHtml(paymentReference) + '<br>' : '') +
       'Placed: ' + date + '<br>' + tracking + trackingStatus + '</p>' +
-      (canCancel ? '<button type="button" class="my-order-cancel" data-cancel-order="' + id + '">Cancel order</button>' : '') +
+      '<div class="my-order-request-actions">' +
+      (canCancel ? '<button type="button" class="my-order-cancel" data-order-request="Cancellation">Request cancellation</button>' : '') +
+      '<button type="button" class="my-order-request" data-order-request="Return">Request return</button>' +
+      '<button type="button" class="my-order-request" data-order-request="Exchange">Request exchange</button>' +
+      '</div>' +
+      '<p class="my-order-request-note">Requests are reviewed manually and are subject to our policy. For cancellation, request within 2 days of ordering and before dispatch. For help, WhatsApp +91 95827 63188.</p>' +
       '</article>';
   }
 
@@ -3953,22 +3970,44 @@ renderProducts();updateCart();
   });
 
   loadMyOrdersBtn.addEventListener("click", loadMyOrders);
-  myOrderDetails.addEventListener("click", async event => {
-    const button = event.target.closest("[data-cancel-order]");
+  myOrderDetails.addEventListener("click", event => {
+    const button = event.target.closest("[data-order-request]");
     if (!button) return;
-    const orderId = button.getAttribute("data-cancel-order");
-    if (!window.confirm("Are you sure you want to cancel order " + orderId + "?")) return;
-    button.disabled = true;
-    button.textContent = "Requesting…";
-    try {
-      const result = await callOrdersApi("cancelOrder", orderId);
-      showMessage(result.message || "Your cancellation request was submitted.");
-      await loadMyOrders();
-    } catch (error) {
-      showMessage(error.message);
-      button.disabled = false;
-      button.textContent = "Cancel order";
+    const requestType = button.getAttribute("data-order-request");
+    const order = currentMyOrders.find(item => String(item.orderId) === selectedMyOrderId);
+    if (!order) {
+      showMessage("Please refresh your orders and try again.");
+      return;
     }
+    const reason = window.prompt("Please tell us the reason for your " + requestType.toLowerCase() + " request:");
+    if (reason === null) return;
+    if (!reason.trim()) {
+      showMessage("Please enter a reason for your request.");
+      return;
+    }
+    const paymentReference = order.paymentReference || order.transactionId || order.razorpayPaymentId || "Not shown in order details";
+    const amountPaid = order.amountPaid || order.totalAmount || order.total || order.amount || "Please confirm";
+    const message = [
+      "Hello 7ECLIPSES, I would like to request a " + requestType.toLowerCase() + ".",
+      "",
+      "Order ID: " + (order.orderId || ""),
+      "Customer name: " + (currentUser.displayName || "Please confirm"),
+      "Registered email: " + (currentUser.email || "Please confirm"),
+      "Product: " + (order.product || "Please confirm"),
+      "Colour: " + (order.color || "Not available"),
+      "Size: " + (order.size || "Not available"),
+      "Quantity: " + (order.quantity || "1"),
+      "Order status: " + (order.status || "Not available"),
+      "Payment method: " + (order.payment || "Not available"),
+      "Payment status: " + (order.paymentStatus || order.payment_status || "Please confirm"),
+      "Order amount: " + amountPaid,
+      "Payment reference: " + paymentReference,
+      "Reason: " + reason.trim(),
+      "",
+      "Please review my request under the 7ECLIPSES policy."
+    ].join("\n");
+    const whatsappUrl = "https://wa.me/919582763188?text=" + encodeURIComponent(message);
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   });
 
   onAuthStateChanged(auth, async user => {
