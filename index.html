@@ -3615,6 +3615,39 @@ renderProducts();updateCart();
       typeof url === "string" && (/^https?:\/\//i.test(url) || url.startsWith("/"))
     )));
   }
+  // Save product settings safely for both existing Firestore products and
+  // built-in catalogue products that do not have a document yet. Verify the
+  // write before reporting success, then update the live catalogue immediately.
+  async function saveStockProductSettings(product, update) {
+    if (!product || !currentUser) throw new Error("Please sign in with Stock Manager access.");
+    const productRef = doc(db,"products",String(product.id));
+    const existing = await getDoc(productRef);
+    const metadata = {updatedAt:serverTimestamp(),updatedBy:currentUser.email};
+    if (existing.exists()) {
+      await setDoc(productRef,{...update,...metadata},{merge:true});
+    } else {
+      const allowedFields = ["id","name","category","group","price","description","image","images","galleryImages","colors","sizes","status","badges","salePrice","isCustom","active","createdAt"];
+      const completeProduct = Object.fromEntries(
+        allowedFields.filter(key => product[key] !== undefined).map(key => [key,product[key]])
+      );
+      completeProduct.id = Number(product.id);
+      completeProduct.name = String(product.name || "");
+      completeProduct.price = Number(product.price || 599);
+      await setDoc(productRef,{...completeProduct,...update,...metadata});
+    }
+    const saved = await getDoc(productRef);
+    if (!saved.exists()) throw new Error("Firestore did not confirm the product update. Please try again.");
+    const savedData = saved.data();
+    for (const [key,value] of Object.entries(update)) {
+      if (JSON.stringify(savedData[key]) !== JSON.stringify(value)) {
+        throw new Error("The product update could not be verified in Firestore. Please try again.");
+      }
+    }
+    Object.assign(product,update);
+    renderProducts();
+    if (stockRows && document.getElementById("stockPanel")?.classList.contains("active")) renderStockManager();
+    return savedData;
+  }
   // Persist gallery changes even when a built-in catalogue product has never
   // had a Firestore document. A merge-only write to a missing document is a
   // CREATE, and the Firestore rules require the complete product fields.
@@ -3688,9 +3721,12 @@ renderProducts();updateCart();
     if (!product) return;
     const update = statusSelect ? {status:statusSelect.value,active:statusSelect.value!=="hidden"} : {badges:Array.from(badgesSelect.selectedOptions).map(o=>o.value)};
     try {
-      await setDoc(doc(db,"products",String(productId)),{...update,updatedAt:serverTimestamp(),updatedBy:currentUser.email},{merge:true});
-      stockMessage.textContent = "Updated " + product.name + ".";
-    } catch(error) { stockMessage.textContent = "Could not update product: " + (error.message || "Please try again."); }
+      await saveStockProductSettings(product,update);
+      stockMessage.textContent = "Saved and verified " + product.name + ".";
+    } catch(error) {
+      console.error("Product settings save failed:",error);
+      stockMessage.textContent = "Could not confirm the update for " + product.name + ": " + (error.message || "Please try again.");
+    }
   });
   stockRows.addEventListener("change", async event => {
     const replaceInput = event.target.closest("[data-gallery-replace-input]");
@@ -3811,11 +3847,18 @@ renderProducts();updateCart();
       const product = products.find(p => p.id === Number(toggle.dataset.stockToggle));
       if (!product || !canManageStock()) return;
       toggle.disabled = true;
+      const willShow = product.active===false;
+      const update = {
+        active:willShow,
+        status:willShow ? (product.status==="hidden" ? "available" : (product.status || "available")) : "hidden"
+      };
       try {
-        await setDoc(doc(db,"products",String(product.id)),{active:product.active===false,updatedAt:serverTimestamp(),updatedBy:currentUser.email},{merge:true});
-        stockMessage.textContent = product.name + (product.active===false ? " is visible in the shop." : " is hidden from the shop.");
-      } catch(error) { stockMessage.textContent = "Could not update product: " + (error.message || "Please try again."); }
-      finally { toggle.disabled = false; }
+        await saveStockProductSettings(product,update);
+        stockMessage.textContent = product.name + (willShow ? " is visible in the shop." : " is hidden from the shop.");
+      } catch(error) {
+        console.error("Product visibility save failed:",error);
+        stockMessage.textContent = "Could not confirm the visibility update: " + (error.message || "Please try again.");
+      } finally { toggle.disabled = false; }
       return;
     }
     const button = event.target.closest("[data-stock-save]");
