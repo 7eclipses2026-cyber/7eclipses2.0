@@ -2552,6 +2552,10 @@ renderProducts();updateCart();
   .my-order-card .my-order-cancel,.my-order-card .my-order-request{margin:0;padding:8px 11px;font-size:10px;background:transparent;color:#ffcf9e;border-color:rgba(255,207,158,.55)}
   .my-order-card .my-order-cancel:disabled,.my-order-card .my-order-request:disabled{opacity:.55;cursor:not-allowed}
   .my-order-request-note{font-size:10px;line-height:1.5;color:#b8aeca;margin:9px 0 0}
+  .my-order-cancel-form{margin-top:12px;padding:12px;border:1px solid rgba(201,169,232,.28);border-radius:9px;background:rgba(33,29,41,.72)}
+  .my-order-cancel-label{display:block;font-size:11px;font-weight:700;color:#e8d7ff;margin-bottom:7px}
+  .my-order-cancel-select{width:100%;padding:10px;background:#17151e;color:#f4edf9;border:1px solid rgba(201,169,232,.4);border-radius:7px;font:inherit;font-size:11px}
+  .my-order-cancel-submit{margin-top:10px;padding:9px 12px;background:#c9a9e8;color:#17151e;border:0;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer}
   .my-orders-empty{font-size:12px;line-height:1.6;color:#b8aeca;padding:12px 0;margin:0}
   @media(max-width:480px){.account-box{padding:22px 17px}.my-order-top{flex-direction:column}.my-order-status{text-align:left}}
   .my-order-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
@@ -3328,11 +3332,23 @@ renderProducts();updateCart();
       (paymentReference ? 'Payment reference: ' + escapeOrderHtml(paymentReference) + '<br>' : '') +
       'Placed: ' + date + '<br>' + tracking + trackingStatus + '</p>' +
       '<div class="my-order-request-actions">' +
-      (canCancel ? '<button type="button" class="my-order-cancel" data-order-request="Cancellation">Request cancellation</button>' : '') +
+      (canCancel ? '<button type="button" class="my-order-cancel" data-order-request="Cancellation">Cancel order</button>' : '') +
       '<button type="button" class="my-order-request" data-order-request="Return">Request return</button>' +
       '<button type="button" class="my-order-request" data-order-request="Exchange">Request exchange</button>' +
       '</div>' +
-      '<p class="my-order-request-note">Requests are reviewed manually and are subject to our policy. For cancellation, request within 2 days of ordering and before dispatch. For help, WhatsApp +91 95827 63188.</p>' +
+      (canCancel ? '<form class="my-order-cancel-form" data-cancel-request-form hidden>' +
+        '<label class="my-order-cancel-label" for="myOrderCancelReason">Why would you like to cancel?</label>' +
+        '<select id="myOrderCancelReason" class="my-order-cancel-select" required>' +
+          '<option value="">Select one condition</option>' +
+          '<option value="I changed my mind / placed the order by mistake">I changed my mind / ordered by mistake</option>' +
+          '<option value="I received the wrong product, colour or size">I received the wrong product, colour or size</option>' +
+          '<option value="The product arrived damaged or defective">The product arrived damaged or defective</option>' +
+          '<option value="Other reason">Other reason</option>' +
+        '</select>' +
+        '<p class="my-order-request-note">If the issue is our mistake (wrong, damaged or defective product), please attach clear photos or an unboxing video in WhatsApp. We will arrange a cancellation or exchange without further investigation. For a change of mind or other personal reason, the request will be handled under our normal policy.</p>' +
+        '<button type="submit" class="my-order-cancel-submit">Submit cancellation request</button>' +
+      '</form>' : '') +
+      '<p class="my-order-request-note">Cancellation requests are available within 2 days of placing the order and only before dispatch. WhatsApp: +91 95827 63188.</p>' +
       '</article>';
   }
 
@@ -3979,12 +3995,24 @@ renderProducts();updateCart();
       showMessage("Please refresh your orders and try again.");
       return;
     }
+    if (requestType === "Cancellation") {
+      const form = myOrderDetails.querySelector("[data-cancel-request-form]");
+      if (form) {
+        form.hidden = !form.hidden;
+        if (!form.hidden) form.querySelector("select").focus();
+      }
+      return;
+    }
     const reason = window.prompt("Please tell us the reason for your " + requestType.toLowerCase() + " request:");
     if (reason === null) return;
     if (!reason.trim()) {
       showMessage("Please enter a reason for your request.");
       return;
     }
+    openOrderRequestWhatsApp(order, requestType, reason.trim());
+  });
+
+  function openOrderRequestWhatsApp(order, requestType, reason) {
     const paymentReference = order.paymentReference || order.transactionId || order.razorpayPaymentId || "Not shown in order details";
     const amountPaid = order.amountPaid || order.totalAmount || order.total || order.amount || "Please confirm";
     const message = [
@@ -4002,12 +4030,29 @@ renderProducts();updateCart();
       "Payment status: " + (order.paymentStatus || order.payment_status || "Please confirm"),
       "Order amount: " + amountPaid,
       "Payment reference: " + paymentReference,
-      "Reason: " + reason.trim(),
+      "Reason: " + reason,
       "",
-      "Please review my request under the 7ECLIPSES policy."
+      requestType === "Cancellation" ? "I understand this request is subject to the 7ECLIPSES cancellation policy. If this is a 7ECLIPSES error, I will attach photos or an unboxing video as proof." : "Please review my request under the 7ECLIPSES policy."
     ].join("\n");
     const whatsappUrl = "https://wa.me/919582763188?text=" + encodeURIComponent(message);
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  }
+
+  myOrderDetails.addEventListener("submit", event => {
+    const form = event.target.closest("[data-cancel-request-form]");
+    if (!form) return;
+    event.preventDefault();
+    const order = currentMyOrders.find(item => String(item.orderId) === selectedMyOrderId);
+    if (!order) {
+      showMessage("Please refresh your orders and try again.");
+      return;
+    }
+    const reason = form.querySelector("select").value;
+    if (!reason) {
+      showMessage("Please select one cancellation condition.");
+      return;
+    }
+    openOrderRequestWhatsApp(order, "Cancellation", reason);
   });
 
   onAuthStateChanged(auth, async user => {
