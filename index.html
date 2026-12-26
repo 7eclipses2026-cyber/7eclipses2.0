@@ -3596,6 +3596,7 @@ renderProducts();updateCart();
   }
   function resetStockManagerView() {
     if(stockRequestsPanel) stockRequestsPanel.hidden=true;
+    if(serviceRequestsPanel) serviceRequestsPanel.hidden=true;
     if(stockManagersAdminPanel) stockManagersAdminPanel.hidden=!isStockOwner();
     document.querySelectorAll("#stockPanel > .stock-add-product, #stockPanel > #stockManagerMessage, #stockPanel > #stockManagerRows").forEach(el=>el.hidden=false);
   }
