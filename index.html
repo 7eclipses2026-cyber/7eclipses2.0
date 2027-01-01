@@ -5441,11 +5441,16 @@ a:focus-visible,
 
 
 <style id="7ecl-profile-horizontal-compact-nav">
-/* Compact 1 cm navigation: menu icon first, circular profile photo only. */
+/* 7ECLIPSES: transparent overlay navigation, 1.7 cm tall, wider wordmark. */
+body:has(.hero) .nav{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important;
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  border-bottom:0!important;box-shadow:none!important;
+}
 .nav-inner{
-  height:38px!important;min-height:38px!important;
-  padding:0 clamp(10px,2vw,20px)!important;
-  gap:clamp(6px,1.2vw,14px)!important;
+  height:65px!important;min-height:65px!important;
+  padding:0 clamp(12px,2.4vw,28px)!important;
+  gap:clamp(8px,1.5vw,18px)!important;
 }
 .account-menu-stack{
   display:flex!important;flex-direction:row!important;align-items:center!important;
@@ -5453,43 +5458,45 @@ a:focus-visible,
 }
 .account-profile-wrap{display:flex!important;align-items:center!important;gap:0!important;min-width:0!important}
 .account-menu-stack .profile-menu-toggle{
-  order:0!important;display:flex!important;flex:0 0 25px!important;
-  width:25px!important;height:30px!important;padding:5px 3px!important;
+  order:0!important;display:flex!important;flex:0 0 29px!important;
+  width:29px!important;height:38px!important;padding:7px 4px!important;
 }
-.account-menu-stack .profile-menu-toggle span{width:18px!important}
+.account-menu-stack .profile-menu-toggle span{width:20px!important}
 .account-menu-stack .account-profile-button{
-  order:1!important;display:flex!important;flex:0 0 30px!important;
+  order:1!important;display:flex!important;flex:0 0 34px!important;
   align-items:center!important;justify-content:center!important;
-  width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+  width:34px!important;height:38px!important;min-width:34px!important;min-height:38px!important;
   padding:0!important;margin:0!important;border:0!important;background:transparent!important;
 }
 .account-profile-button .account-profile-avatar{
-  display:flex!important;width:28px!important;height:28px!important;
-  flex:0 0 28px!important;align-items:center!important;justify-content:center!important;
-  border-radius:50%!important;overflow:hidden!important;
+  display:flex!important;width:31px!important;height:31px!important;flex:0 0 31px!important;
+  align-items:center!important;justify-content:center!important;border-radius:50%!important;overflow:hidden!important;
 }
 .account-profile-button .account-profile-avatar img{
   display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;
 }
 .account-profile-name{display:none!important}
-.nav-inner>.brand.brand-wordmark .brand-name{font-size:17px!important;letter-spacing:.06em!important}
+.nav-inner>.brand.brand-wordmark .brand-name{
+  font-size:clamp(19px,2.1vw,24px)!important;letter-spacing:.17em!important;
+  white-space:nowrap!important;
+}
 .brand.brand-wordmark{line-height:1!important}
-.nav-actions{gap:5px!important}
-.nav-actions .iconbtn{min-height:30px!important;padding:4px 8px!important;font-size:10px!important}
+.nav-actions{gap:7px!important}
+.nav-actions .iconbtn{min-height:38px!important;padding:7px 11px!important;font-size:10px!important}
 @media(max-width:760px){
-  .nav-inner{height:38px!important;min-height:38px!important;padding:0 8px!important;gap:5px!important}
+  .nav-inner{height:65px!important;min-height:65px!important;padding:0 10px!important;gap:6px!important}
   .account-menu-stack{gap:3px!important}
   .account-profile-wrap{gap:0!important}
-  .account-menu-stack .profile-menu-toggle{width:23px!important;height:28px!important;flex-basis:23px!important}
-  .account-menu-stack .account-profile-button{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;flex-basis:28px!important}
-  .account-profile-button .account-profile-avatar{width:27px!important;height:27px!important;flex-basis:27px!important}
-  .nav-actions{gap:3px!important}
-  .nav-actions .iconbtn{min-height:29px!important;padding:3px 6px!important;font-size:9px!important}
-  .nav-inner>.brand.brand-wordmark .brand-name{font-size:15px!important}
+  .account-menu-stack .profile-menu-toggle{width:25px!important;height:34px!important;flex-basis:25px!important}
+  .account-menu-stack .account-profile-button{width:32px!important;height:34px!important;min-width:32px!important;min-height:34px!important;flex-basis:32px!important}
+  .account-profile-button .account-profile-avatar{width:29px!important;height:29px!important;flex-basis:29px!important}
+  .nav-actions{gap:4px!important}
+  .nav-actions .iconbtn{min-height:34px!important;padding:5px 7px!important;font-size:9px!important}
+  .nav-inner>.brand.brand-wordmark .brand-name{font-size:clamp(15px,4vw,19px)!important;letter-spacing:.12em!important}
 }
 @media(max-width:380px){
-  .nav-inner>.brand.brand-wordmark .brand-name{font-size:13px!important}
-  .nav-actions .iconbtn{padding:3px 5px!important;font-size:8px!important}
+  .nav-inner>.brand.brand-wordmark .brand-name{font-size:14px!important;letter-spacing:.09em!important}
+  .nav-actions .iconbtn{padding:4px 5px!important;font-size:8px!important}
 }
 </style>
 
