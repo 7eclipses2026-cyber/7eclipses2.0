@@ -1438,9 +1438,6 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 </div></header>
 <main>
 <section class="hero" id="home"><div class="hero-note">EST. 2026 · MADE TO BE DIFFERENT</div><div class="hero-content">
-<div class="eyebrow">7ECLIPSES · THE UNKNOWN FREQUENCY</div><h1>The world has<br>its own frequency.<br><span style="color:#8ecfff">What’s yours?</span></h1>
-<p class="hero-sub">Inspired by the 52Hz whale. Made for everyone who chooses to be unapologetically themselves. Your voice, your pace, your way — they belong here.</p>
-<div class="hero-cta"><a class="btn" href="#shop">Explore the collection</a><a class="btn outline" href="#story">Meet the 52Hz story</a></div>
 <div class="hero-slide-controls" role="group" aria-label="Choose homepage hero image">
   <button type="button" class="hero-slide-dot active" data-hero-slide="0" aria-label="Show hero image 1" aria-pressed="true"></button>
   <button type="button" class="hero-slide-dot" data-hero-slide="1" aria-label="Show hero image 2" aria-pressed="false"></button>
@@ -5396,36 +5393,7 @@ a:focus-visible,
 @media(prefers-reduced-motion:reduce){.hero:before,.hero-slide-dot{transition:none}}
 </style>
 
-<style id="7ecl-hero-copy-visibility">
-/* Keep the hero message readable in a contained caption panel, not across the photograph. */
-.hero-content{position:relative;z-index:2;max-width:1240px;padding:90px 24px 92px}
-.hero-content:before{
-  content:"";position:absolute;z-index:-1;left:24px;bottom:30px;
-  width:min(610px,calc(100% - 48px));height:calc(100% - 60px);
-  border-left:2px solid rgba(142,207,255,.72);
-  background:linear-gradient(110deg,rgba(3,17,29,.78),rgba(3,17,29,.48));
-  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
-  pointer-events:none;
-}
-.hero-content .eyebrow{margin-bottom:8px}
-.hero-content h1{font-size:clamp(48px,7vw,88px);line-height:.98;margin:12px 0 14px;max-width:570px}
-.hero-content .hero-sub{max-width:500px;margin-bottom:0;font-size:13px;line-height:1.65}
-.hero-content .hero-cta{margin-top:18px}
-@media(max-width:650px){
- .hero-content{padding:54px 18px 78px}
- .hero-content:before{left:12px;bottom:22px;width:calc(100% - 24px);height:calc(100% - 44px);background:rgba(3,17,29,.72)}
- .hero-content h1{font-size:clamp(39px,10.5vw,58px);line-height:1.02;margin:10px 0 12px}
- .hero-content .hero-sub{font-size:12px;line-height:1.55;max-width:34rem}
- .hero-content .hero-cta{display:flex;gap:8px;margin-top:14px}
- .hero-content .hero-cta .btn{width:auto;min-height:42px;padding:11px 13px;font-size:9px}
-}
-@media(max-width:390px){
- .hero-content h1{font-size:clamp(35px,9.8vw,43px)}
- .hero-content .hero-cta{flex-direction:column;max-width:230px}
- .hero-content .hero-cta .btn{width:100%}
-}
-@media(prefers-reduced-motion:reduce){.hero-content:before{backdrop-filter:none;-webkit-backdrop-filter:none}}
-</style>
+
 <script id="7ecl-hero-slider">
 (()=>{
  const hero=document.querySelector(".hero");
