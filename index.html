@@ -5516,6 +5516,19 @@ a:focus-visible,
 .hero-slide-dot:focus-visible{outline:2px solid #fff;outline-offset:4px}
 @media(max-width:650px){.hero-slide-controls{right:20px;bottom:16px;gap:9px;padding:9px 11px}.hero-slide-dot{width:7px;height:7px}.hero-slide-dot.active{width:22px}}
 @media(prefers-reduced-motion:reduce){.hero:before,.hero-slide-dot{transition:none}}
+
+/* Keep the complete Moonlight artwork visible at every viewport width. */
+.hero.frequency-moonlight:before{
+  background-size:cover,contain!important;
+  background-position:center,center center!important;
+  background-repeat:no-repeat!important;
+  background-color:#061b2a!important;
+  transform:none!important;
+}
+@media(max-width:650px){
+  .hero.frequency-moonlight{min-height:610px!important;}
+  .hero.frequency-moonlight:before{background-size:cover,contain!important;background-position:center,center center!important;}
+}
 </style>
 
 
@@ -5533,7 +5546,8 @@ a:focus-visible,
    active=(index+slides.length)%slides.length;
    // Change the image layer directly; do not fade the whole hero toward blank.
    hero.style.setProperty("--hero-slide-image","url('"+slides[active]+"')");
-    hero.style.setProperty("--hero-slide-size",active===2?"contain":"cover");
+    hero.classList.toggle("frequency-moonlight",active===2);
+   hero.style.setProperty("--hero-slide-size",active===2?"contain":"cover");
    dots.forEach((dot,i)=>{const selected=i===active;dot.classList.toggle("active",selected);dot.setAttribute("aria-pressed",String(selected));});
  }
  // Keep the existing dark readability gradient while swapping only the image.
