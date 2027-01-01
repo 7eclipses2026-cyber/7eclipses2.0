@@ -1430,7 +1430,7 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 <body>
 <div class="announcement">A DEEP REMINDER: BE YOURSELF. ALWAYS.</div>
 <header class="nav"><div class="nav-inner">
-<div class="account-menu-stack"><button class="iconbtn account-profile-button" id="accountOpen" aria-label="My Account"><span class="account-profile-avatar" id="accountProfileAvatar">👤</span><span class="account-profile-name" id="accountProfileName"></span></button><button type="button" class="profile-menu-toggle" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<div class="account-menu-stack"><button type="button" class="profile-menu-toggle" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="account-profile-wrap"><button class="iconbtn account-profile-button" id="accountOpen" aria-label="My Account"><span class="account-profile-avatar" id="accountProfileAvatar">👤</span></button><span class="account-profile-name" id="accountProfileName"></span></div></div>
 
 <a class="brand brand-wordmark" href="#home" aria-label="7ECLIPSES — Be Your Own Frequency"><span class="brand-name">7ECLIPSES</span></a>
 <nav class="navlinks" id="navlinks"><button type="button" class="customer-menu-button" id="menuMyAccount">♙ &nbsp; My Account</button><button type="button" class="customer-menu-button" id="menuMyOrders">▤ &nbsp; My Orders</button><a href="#shop">Shop</a><a href="/52hz.html">The 52Hz story</a><a href="#beliefs">What we believe</a><a href="#fabric">Fabric & fit</a><a href="#size">Size chart</a><a href="#order">How to order</a><button type="button" class="stock-manager-nav-button" id="stockManagerNavButton" hidden>▦ &nbsp; Stock Manager</button></nav>
@@ -5436,6 +5436,45 @@ a:focus-visible,
   .nav-inner{min-height:54px!important;padding:5px 12px!important}
   .nav-actions .iconbtn{min-height:36px!important;padding:6px 8px!important}
   .account-profile-button{padding:6px 8px!important;min-height:36px!important}
+}
+</style>
+
+
+<style id="7ecl-profile-horizontal-compact-nav">
+/* Horizontal account controls: menu first, avatar-only account button, name outside the avatar. */
+.account-menu-stack{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:7px!important;min-width:0!important;
+}
+.account-profile-wrap{display:flex;align-items:center;gap:7px;min-width:0}
+.account-menu-stack .account-profile-button{
+  display:flex!important;flex:0 0 34px!important;align-items:center!important;justify-content:center!important;
+  width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+  padding:2px!important;margin:0!important;border:0!important;background:transparent!important;
+}
+.account-profile-button .account-profile-avatar{width:32px!important;height:32px!important;flex:0 0 32px!important}
+.account-profile-name{
+  display:block!important;max-width:110px!important;font-size:11px!important;font-weight:600!important;
+  line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+.account-menu-stack .profile-menu-toggle{width:28px!important;height:32px!important;padding:5px 4px!important;flex:0 0 28px!important}
+.account-menu-stack .profile-menu-toggle span{width:18px!important}
+.nav-inner{
+  min-height:50px!important;padding:4px clamp(12px,2.5vw,24px)!important;
+  gap:clamp(8px,1.5vw,18px)!important;
+}
+.nav-actions{gap:6px!important}
+.nav-actions .iconbtn{min-height:34px!important;padding:6px 9px!important;font-size:11px!important}
+@media(max-width:760px){
+  .nav-inner{min-height:46px!important;padding:3px 10px!important;gap:6px!important}
+  .account-menu-stack{gap:4px!important}
+  .account-profile-wrap{gap:4px!important}
+  .account-menu-stack .account-profile-button{width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important;flex-basis:31px!important}
+  .account-profile-button .account-profile-avatar{width:29px!important;height:29px!important;flex-basis:29px!important}
+  .account-profile-name{max-width:72px!important;font-size:10px!important}
+  .account-menu-stack .profile-menu-toggle{width:25px!important;height:30px!important;flex-basis:25px!important}
+  .nav-actions{gap:4px!important}
+  .nav-actions .iconbtn{min-height:32px!important;padding:5px 7px!important;font-size:10px!important}
 }
 </style>
 
