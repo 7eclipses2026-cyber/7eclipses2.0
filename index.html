@@ -1566,8 +1566,8 @@ section.products.section{padding-top:40px!important;padding-bottom:44px!importan
 <div class="hero-slide-controls" role="group" aria-label="Choose homepage hero image">
   <button type="button" class="hero-slide-dot active" data-hero-slide="0" aria-label="Show hero image 1" aria-pressed="true"></button>
   <button type="button" class="hero-slide-dot" data-hero-slide="1" aria-label="Show hero image 2" aria-pressed="false"></button>
+
   <button type="button" class="hero-slide-dot" data-hero-slide="2" aria-label="Show hero image 3" aria-pressed="false"></button>
-  <button type="button" class="hero-slide-dot" data-hero-slide="3" aria-label="Show hero image 4" aria-pressed="false"></button>
 </div>
 </div></section>
 <div class="ticker"><span>BE YOU. WE’RE WITH YOU.</span> ✦ <span>KEEP YOUR FREQUENCY</span> ✦ <span>A PHASE, NOT FOREVER</span> ✦ <span>BE YOU. WE’RE WITH YOU.</span></div>
@@ -5523,7 +5523,7 @@ a:focus-visible,
 (()=>{
  const hero=document.querySelector(".hero");
  if(!hero)return;
- const slides=["/public/images/Wear Your Frequency by Moonlit Seas.png","/public/images/hero..webp","/public/images/Hero.3.webp","/public/images/Frequency Beneath the Moonlight.png"];
+ const slides=["/public/images/Wear Your Frequency by Moonlit Seas.png","/public/images/hero..webp","/public/images/Frequency Beneath the Moonlight.png"];
  const dots=[...hero.querySelectorAll("[data-hero-slide]")];
  let active=0,timer=null;
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
