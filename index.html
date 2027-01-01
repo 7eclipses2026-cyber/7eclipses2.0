@@ -5420,12 +5420,9 @@ a:focus-visible,
  style.textContent=".hero:before{background-image:linear-gradient(0deg,rgba(2,13,23,.98),rgba(2,13,23,.18) 60%,rgba(2,13,23,.08)),var(--hero-slide-image,url('/public/images/hero..webp'));background-size:cover;background-position:center 42%;background-repeat:no-repeat}";
  document.head.appendChild(style);
  function stop(){if(timer){clearInterval(timer);timer=null;}}
- function start(){if(reduced||timer)return;timer=window.setInterval(()=>show(active+1),5500);}
+ function start(){if(reduced||timer)return;timer=window.setInterval(()=>show(active+1),2500);}
  dots.forEach(dot=>dot.addEventListener("click",()=>{show(Number(dot.dataset.heroSlide));stop();start();}));
- hero.addEventListener("mouseenter",stop);
- hero.addEventListener("mouseleave",start);
- hero.addEventListener("focusin",stop);
- hero.addEventListener("focusout",start);
+ // Keep the carousel moving while the page is visible; pause only in background tabs.
  document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
  show(0);start();
 })();
