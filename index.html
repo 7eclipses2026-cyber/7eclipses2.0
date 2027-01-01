@@ -1724,27 +1724,24 @@ const cart = (() => {
 const rupee=n=>"₹"+n.toLocaleString("en-IN");
 const grid=document.getElementById("productGrid");
 
-function card(p){
-  let firstColor = p.colors[0], image = (Array.isArray(p.galleryImages) && p.galleryImages.length ? p.galleryImages[0] : p.images[firstColor]);
-
-  let swatches = p.colors.map(c =>
-    `<button type="button" class="swatch" title="${c}" aria-label="Show ${c} ${p.name}" data-color="${c}" style="background:${({Black:"#101114",White:"#f4f1e9",Lavender:"#bca8cc",Brown:"#795443"})[c]}"></button>`
-  ).join("");
-
-  return `<article class="product-card" data-product="${p.id}">
+function card(p, listingColor = p.colors[0]){
+  const firstColor = listingColor;
+  const image = p.images?.[firstColor] || (Array.isArray(p.galleryImages) && p.galleryImages.length ? p.galleryImages[0] : "");
+  const safeColor = String(firstColor || "").replace(/[&<>"']/g, "");
+  return `<article class="product-card" data-product="${p.id}" data-color="${safeColor}">
     <div class="product-image">
-      <img class="product-photo" src="${image}" alt="${p.name} - ${firstColor}" loading="lazy" onerror="if(!this.dataset.pathRetry&&this.getAttribute('src')?.startsWith('/public/images/')){this.dataset.pathRetry='1';this.src='/public'+this.getAttribute('src')}else{this.parentElement.classList.add('photo-error')}">
+      <img class="product-photo" src="${image}" alt="${p.name} - ${safeColor}" loading="lazy" onerror="if(!this.dataset.pathRetry&&this.getAttribute('src')?.startsWith('/public/images/')){this.dataset.pathRetry='1';this.src='/public'+this.getAttribute('src')}else{this.parentElement.classList.add('photo-error')}">
       <span class="product-tag">${p.status === "coming-soon" ? "COMING SOON" : p.status === "pre-order" ? "PRE-ORDER" : p.status === "sold-out" ? "SOLD OUT" : (p.badges || []).includes("limited-edition") ? "LIMITED EDITION" : (p.badges || []).includes("new-launch") ? "NEW LAUNCH" : (p.badges || []).includes("featured") ? "FEATURED" : p.isCustom ? (p.category || "NEW ARRIVAL").toUpperCase() : "200 GSM · UNISEX"}</span>
       <button type="button" class="wishlist-btn" data-wishlist="${p.id}" aria-label="Add ${p.name} to wishlist">♡</button>
     </div>
     <div class="product-info">
       <h3>${p.name}</h3>
+      <div class="product-meta product-colour-label">Colour · ${safeColor}</div>
       <div class="product-meta">${p.description || (p.isCustom ? p.category : "Loose fit · Drop shoulder · DTF print")}</div>
       <div class="price">${(p.badges || []).includes("sale") && Number(p.salePrice) > 0 ? '<del>₹' + Number(p.price).toLocaleString("en-IN") + '</del> ' : ''}₹${Number((p.badges || []).includes("sale") && Number(p.salePrice) > 0 ? p.salePrice : (p.price || 599)).toLocaleString("en-IN")}</div>
       <div class="product-bottom">
-        <div class="swatches">${swatches}</div>
-        ${p.status === "coming-soon" ? '<span class="add-btn" aria-label="Coming soon">Coming Soon</span>' : p.status === "sold-out" ? '<span class="add-btn" aria-label="Sold out">Sold Out</span>' : p.status === "hidden" ? '' : '<button class="add-btn" data-add="' + p.id + '">' + (p.status === "pre-order" ? 'Pre-order +' : 'Add to Ocean +') + '</button>'}
-        <button type="button" class="share-btn" data-share="${p.id}" aria-label="Share ${p.name}" title="Share ${p.name}">
+        ${p.status === "coming-soon" ? '<span class="add-btn" aria-label="Coming soon">Coming Soon</span>' : p.status === "sold-out" ? '<span class="add-btn" aria-label="Sold out">Sold Out</span>' : p.status === "hidden" ? '' : '<button class="add-btn" data-add="' + p.id + '" data-add-color="' + safeColor + '">' + (p.status === "pre-order" ? 'Pre-order +' : 'Add to Ocean +') + '</button>'}
+        <button type="button" class="share-btn" data-share="${p.id}" data-share-color="${safeColor}" aria-label="Share ${p.name} in ${safeColor}" title="Share ${p.name} · ${safeColor}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Share</span>
         </button>
@@ -1756,10 +1753,10 @@ let wishlist = JSON.parse(localStorage.getItem("7eclipsesWishlist") || "[]");
 let productCatalogueReady = false;
   function renderProducts(filter="all"){
 if (!productCatalogueReady) { grid.innerHTML = '<p class="empty" role="status">Loading the latest collection…</p>'; return; }
-grid.innerHTML=products.filter(p=>!p.deleted&&p.active!==false&&p.status!=="hidden"&&(filter==="all"||p.group===filter)).sort((a,b)=>Number((b.badges||[]).includes("featured"))-Number((a.badges||[]).includes("featured"))).map(card).join("");
-// One delegated handler survives every product-grid refresh and opens details from the photo, title, or card background.
-grid.onclick = event => { const target = event.target instanceof Element ? event.target : event.target?.parentElement; const productCard = target?.closest(".product-card"); if (!productCard || target?.closest("button, a, input, select, textarea")) return; openProductViewer(productCard.dataset.product); };
-grid.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openProductViewer(b.dataset.add));grid.querySelectorAll("[data-wishlist]").forEach(b=>{
+grid.innerHTML=products.filter(p=>!p.deleted&&p.active!==false&&p.status!=="hidden"&&(filter==="all"||p.group===filter)).sort((a,b)=>Number((b.badges||[]).includes("featured"))-Number((a.badges||[]).includes("featured"))).flatMap(p=>p.colors.map(color=>({product:p,color}))).map(({product,color})=>card(product,color)).join("");
+// Each colour is its own listing card, while both cards retain the same product ID and stock record.
+grid.onclick = event => { const target = event.target instanceof Element ? event.target : event.target?.parentElement; const productCard = target?.closest(".product-card"); if (!productCard || target?.closest("button, a, input, select, textarea")) return; openProductViewer(productCard.dataset.product, productCard.dataset.color); };
+grid.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openProductViewer(b.dataset.add,b.dataset.addColor));grid.querySelectorAll("[data-wishlist]").forEach(b=>{
   const id = Number(b.dataset.wishlist);
   b.textContent = wishlist.includes(id) ? "♥︎" : "♡";
   b.classList.toggle("active", wishlist.includes(id));
@@ -1787,9 +1784,11 @@ grid.querySelectorAll("[data-share]").forEach(button=>button.onclick=async event
   const product=products.find(item=>String(item.id)===String(button.dataset.share));
   if(!product)return;
   const shareUrl=new URL(window.location.href);
+  const shareColor=button.dataset.shareColor || product.colors?.[0] || "";
   shareUrl.searchParams.set("product",String(product.id));
+  if(shareColor)shareUrl.searchParams.set("color",shareColor);
   shareUrl.hash="";
-  const shareData={title:product.name+" | 7ECLIPSES",text:"Check out "+product.name+" at 7ECLIPSES.",url:shareUrl.toString()};
+  const shareData={title:product.name+" · "+shareColor+" | 7ECLIPSES",text:"Check out "+product.name+" in "+shareColor+" at 7ECLIPSES.",url:shareUrl.toString()};
   if(navigator.share){
     try{await navigator.share(shareData);return;}
     catch(error){if(error?.name==="AbortError")return;}
@@ -1802,10 +1801,12 @@ grid.querySelectorAll("[data-share]").forEach(button=>button.onclick=async event
     window.prompt("Copy this product link to share:",shareData.url);
   }
 });
-const sharedProductId=new URLSearchParams(window.location.search).get("product");
+const sharedParams=new URLSearchParams(window.location.search);
+const sharedProductId=sharedParams.get("product");
+const sharedProductColor=sharedParams.get("color") || "";
 if(sharedProductId&&!window.__7eclSharedProductOpened){
   const sharedProduct=products.find(item=>String(item.id)===sharedProductId);
-  if(sharedProduct){window.__7eclSharedProductOpened=true;openProductViewer(sharedProduct.id);}
+  if(sharedProduct){window.__7eclSharedProductOpened=true;openProductViewer(sharedProduct.id,sharedProductColor);}
 }
 }
 document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProducts(b.dataset.filter)});
@@ -1976,7 +1977,7 @@ function escapeOrderHtml(value) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-function openProductViewer(id) {
+function openProductViewer(id, preferredColor = "") {
   selectedProduct = products.find(p => Number(p.id) === Number(id));
   if (!selectedProduct) { console.error("7ECLIPSES: product not found for viewer", id); return; }
   if (selectedProduct.status === "hidden") return;
@@ -2011,7 +2012,7 @@ function openProductViewer(id) {
   colorOptions.querySelectorAll(".color-option").forEach(button=>{
     button.addEventListener("click",()=>chooseProductColor(button.dataset.color));
   });
-  chooseProductColor(selectedProduct.colors[0]);
+  chooseProductColor(selectedProduct.colors.includes(preferredColor) ? preferredColor : selectedProduct.colors[0]);
 
   selectedSize = "";
   const sizeOptions = document.getElementById("choiceSizeOptions");
