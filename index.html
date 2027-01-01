@@ -1520,6 +1520,23 @@ section.products.section{padding-top:40px!important;padding-bottom:44px!importan
 }
 </style>
 
+<style id="7ecl-header-story-link-layout">
+/* Keep menu and profile at the far left; place the 52Hz story directly before Wishlist. */
+.nav-inner{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+.account-menu-stack{grid-column:1!important;justify-self:start!important;margin-left:0!important}
+.nav-inner>.brand.brand-wordmark{grid-column:2!important;justify-self:center!important}
+.nav-inner>.nav-actions{grid-column:3!important;justify-self:end!important;display:flex!important;align-items:center!important;gap:8px!important}
+.nav-actions .nav-story-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;font-size:10px!important;letter-spacing:.08em!important;padding:10px 12px!important;color:#d7eaf5!important;border-color:rgba(142,207,255,.2)!important;background:rgba(8,32,48,.55)!important}
+.nav-actions .nav-story-link:hover{border-color:rgba(142,207,255,.55)!important;background:rgba(142,207,255,.08)!important}
+@media(max-width:760px){
+.nav-inner{grid-template-columns:auto minmax(0,1fr) auto!important;gap:7px!important}
+.account-menu-stack{grid-column:1!important}
+.nav-inner>.brand.brand-wordmark{grid-column:2!important;justify-self:center!important}
+.nav-inner>.nav-actions{grid-column:3!important;gap:5px!important}
+.nav-actions .nav-story-link{font-size:8px!important;letter-spacing:.04em!important;padding:8px 7px!important}
+}
+@media(max-width:390px){.nav-actions .nav-story-link{font-size:7px!important;padding:7px 5px!important}.nav-actions{gap:3px!important}}
+</style>
 </head>
 <body>
 
@@ -1527,8 +1544,8 @@ section.products.section{padding-top:40px!important;padding-bottom:44px!importan
 <div class="account-menu-stack"><button type="button" class="profile-menu-toggle" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="account-profile-wrap"><button class="iconbtn account-profile-button" id="accountOpen" aria-label="My Account"><span class="account-profile-avatar" id="accountProfileAvatar">👤</span></button><span class="account-profile-name" id="accountProfileName"></span></div></div>
 
 <a class="brand brand-wordmark" href="#home" aria-label="7ECLIPSES — Be Your Own Frequency"><span class="brand-name">7ECLIPSES</span></a>
-<nav class="navlinks" id="navlinks"><button type="button" class="customer-menu-button" id="menuMyAccount">♙ &nbsp; My Account</button><button type="button" class="customer-menu-button" id="menuMyOrders">▤ &nbsp; My Orders</button><a href="#shop">Shop</a><a href="/52hz.html">The 52Hz story</a><a href="#beliefs">What we believe</a><a href="#fabric">Fabric & fit</a><a href="#size">Size chart</a><a href="#order">How to order</a><button type="button" class="stock-manager-nav-button" id="stockManagerNavButton" hidden>▦ &nbsp; Stock Manager</button></nav>
-<div class="nav-actions">       <button class="iconbtn" id="wishlistOpen" aria-label="Wishlist">     ♡ Wishlist   </button>    <button class="iconbtn" id="cartOpen">     Ocean <span class="cart-count" id="cartCount">0</span>   </button> </div>
+<nav class="navlinks" id="navlinks"><button type="button" class="customer-menu-button" id="menuMyAccount">♙ &nbsp; My Account</button><button type="button" class="customer-menu-button" id="menuMyOrders">▤ &nbsp; My Orders</button><a href="#shop">Shop</a><a href="#beliefs">What we believe</a><a href="#fabric">Fabric & fit</a><a href="#size">Size chart</a><a href="#order">How to order</a><button type="button" class="stock-manager-nav-button" id="stockManagerNavButton" hidden>▦ &nbsp; Stock Manager</button></nav>
+<div class="nav-actions"><a class="iconbtn nav-story-link" href="/52hz.html">The 52Hz story</a> <button class="iconbtn" id="wishlistOpen" aria-label="Wishlist">     ♡ Wishlist   </button>    <button class="iconbtn" id="cartOpen">     Ocean <span class="cart-count" id="cartCount">0</span>   </button> </div>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="hero-note">EST. 2026 · MADE TO BE DIFFERENT</div><div class="hero-content">
