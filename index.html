@@ -5423,4 +5423,21 @@ a:focus-visible,
 })();
 </script>
 
+
+
+<style id="7ecl-compact-header">
+/* Shorten the navigation bar so more of the homepage hero remains visible. */
+.nav-inner{
+  min-height:64px!important;
+  padding:6px clamp(16px,3vw,30px)!important;
+}
+.nav-actions .iconbtn{padding:8px 12px!important}
+.account-profile-button{padding:8px 10px!important}
+@media(max-width:760px){
+  .nav-inner{min-height:54px!important;padding:5px 12px!important}
+  .nav-actions .iconbtn{min-height:36px!important;padding:6px 8px!important}
+  .account-profile-button{padding:6px 8px!important;min-height:36px!important}
+}
+</style>
+
 </body></html>
