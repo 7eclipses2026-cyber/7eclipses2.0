@@ -1542,13 +1542,22 @@ section.products.section{padding-top:40px!important;padding-bottom:44px!importan
 .nav>.nav-inner{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:38px!important;padding-right:30px!important}
 @media(max-width:760px){.nav>.nav-inner{padding-left:38px!important;padding-right:10px!important}}
 </style>
+
+<style id="7ecl-remove-centred-header-wordmark">
+/* Remove the centered 7ECLIPSES wordmark; keep the left account controls and right actions. */
+.nav-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:38px!important;padding-right:30px!important}
+.nav-inner>.brand.brand-wordmark{display:none!important}
+.nav-inner>.account-menu-stack{grid-column:1!important;justify-self:start!important}
+.nav-inner>.nav-actions{grid-column:2!important;justify-self:end!important}
+@media(max-width:760px){.nav-inner{grid-template-columns:minmax(0,1fr) auto!important;padding-left:38px!important;padding-right:10px!important;gap:6px!important}.nav-inner>.account-menu-stack{grid-column:1!important}.nav-inner>.nav-actions{grid-column:2!important}}
+</style>
 </head>
 <body>
 
 <header class="nav"><div class="nav-inner">
 <div class="account-menu-stack"><button type="button" class="profile-menu-toggle" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="account-profile-wrap"><button class="iconbtn account-profile-button" id="accountOpen" aria-label="My Account"><span class="account-profile-avatar" id="accountProfileAvatar">👤</span></button><span class="account-profile-name" id="accountProfileName"></span></div></div>
 
-<a class="brand brand-wordmark" href="#home" aria-label="7ECLIPSES — Be Your Own Frequency"><span class="brand-name">7ECLIPSES</span></a>
+
 <nav class="navlinks" id="navlinks"><button type="button" class="customer-menu-button" id="menuMyAccount">♙ &nbsp; My Account</button><button type="button" class="customer-menu-button" id="menuMyOrders">▤ &nbsp; My Orders</button><a href="#shop">Shop</a><a href="#beliefs">What we believe</a><a href="#fabric">Fabric & fit</a><a href="#size">Size chart</a><a href="#order">How to order</a><button type="button" class="stock-manager-nav-button" id="stockManagerNavButton" hidden>▦ &nbsp; Stock Manager</button></nav>
 <div class="nav-actions"><a class="iconbtn nav-story-link" href="/52hz.html">The 52Hz story</a> <button class="iconbtn" id="wishlistOpen" aria-label="Wishlist">     ♡ Wishlist   </button>    <button class="iconbtn" id="cartOpen">     Ocean <span class="cart-count" id="cartCount">0</span>   </button> </div>
 </div></header>
