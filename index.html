@@ -5383,8 +5383,7 @@ a:focus-visible,
 </style>
 
 <style id="7ecl-hero-slider-style">
-.hero:before{transition:opacity .55s ease;will-change:opacity}
-.hero.hero-image-changing:before{opacity:.18}
+/* Keep the current hero image fully visible while the next image is selected. */
 .hero-slide-controls{position:absolute;z-index:3;right:max(24px,calc((100vw - 1192px)/2));bottom:34px;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid rgba(216,239,255,.22);border-radius:999px;background:rgba(3,17,29,.48);backdrop-filter:blur(10px)}
 .hero-slide-dot{width:8px;height:8px;padding:0;border:1px solid rgba(230,246,255,.8);border-radius:50%;background:transparent;cursor:pointer;transition:width .25s ease,background .25s ease,border-color .25s ease}
 .hero-slide-dot.active{width:25px;border-radius:999px;background:#8ecfff;border-color:#8ecfff}
@@ -5402,17 +5401,12 @@ a:focus-visible,
  const dots=[...hero.querySelectorAll("[data-hero-slide]")];
  let active=0,timer=null;
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- slides.slice(1).forEach(src=>{const img=new Image();img.src=src;});
+ // Preload every slide before the carousel starts, so a change never exposes an empty frame.
+ slides.forEach(src=>{const img=new Image();img.src=src;});
  function show(index){
    active=(index+slides.length)%slides.length;
-   hero.classList.add("hero-image-changing");
-   window.setTimeout(()=>{
-     hero.style.setProperty("--hero-slide-image","url('"+slides[active]+"')");
-     hero.style.setProperty("background-image","none");
-     const layer=hero.querySelector(":before");
-     // The pseudo-element reads the active image through a CSS custom property.
-     hero.classList.remove("hero-image-changing");
-   },reduced?0:220);
+   // Change the image layer directly; do not fade the whole hero toward blank.
+   hero.style.setProperty("--hero-slide-image","url('"+slides[active]+"')");
    dots.forEach((dot,i)=>{const selected=i===active;dot.classList.toggle("active",selected);dot.setAttribute("aria-pressed",String(selected));});
  }
  // Keep the existing dark readability gradient while swapping only the image.
