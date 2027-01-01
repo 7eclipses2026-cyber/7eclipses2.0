@@ -1426,6 +1426,68 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
  #cartDrawer .mini-tee{width:68px;height:84px}
 }
 </style>
+
+<style id="7ecl-shop-brand-editorial">
+/* Editorial identity for the shop introduction */
+.products .section-head{
+  position:relative;align-items:center;gap:clamp(28px,6vw,88px);
+  margin-bottom:46px;padding:0 0 34px;
+  border-bottom:1px solid rgba(157,199,224,.16);
+}
+.products .section-heading{flex:1;min-width:0}
+.products .section-head .kicker{
+  display:flex;align-items:center;gap:10px;
+  color:#8fb8d0;font-size:9px;letter-spacing:.32em;font-weight:600;
+}
+.products .section-head .kicker span{color:#d9e9f4;opacity:.55}
+.products .section-head h2{
+  margin:17px 0 0;font-size:clamp(38px,5.4vw,66px);
+  line-height:1.02;letter-spacing:-.045em;
+  text-shadow:0 8px 35px rgba(0,0,0,.25);
+}
+.products .section-manifesto{
+  position:relative;flex:0 1 390px;min-width:250px;
+  padding:8px 0 8px 27px;border-left:1px solid rgba(151,202,232,.48);
+}
+.products .section-manifesto:before{
+  content:"";position:absolute;left:-2px;top:8px;width:3px;height:28px;
+  background:#a8d5ee;box-shadow:0 0 16px rgba(145,207,241,.55);
+}
+.products .manifesto-label{
+  display:block;margin-bottom:13px;color:#7fa9c2;
+  font:600 8px/1.4 'DM Sans',sans-serif;letter-spacing:.28em;
+}
+.products .section-manifesto p{
+  max-width:none;margin:0;color:#dceaf2;
+  font:clamp(18px,2vw,24px)/1.42 'Playfair Display',serif;
+  letter-spacing:.005em;
+}
+.products .section-manifesto p em{
+  color:#a9d2e9;font-style:italic;
+}
+.products .filters{gap:9px;margin-bottom:27px}
+.products .filter{
+  min-height:36px;padding:10px 16px;border-radius:1px;
+  border-color:rgba(154,195,219,.22);background:rgba(7,27,42,.42);
+  color:#a9bfcd;font-size:9px;letter-spacing:.16em;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.products .filter.active,.products .filter:hover{
+  background:rgba(174,211,232,.12);color:#e8f5fc;
+  border-color:rgba(174,211,232,.72);
+  box-shadow:inset 0 0 0 1px rgba(174,211,232,.06);
+}
+@media(max-width:680px){
+  .products .section-head{align-items:stretch;flex-direction:column;gap:24px;margin-bottom:30px;padding-bottom:25px}
+  .products .section-head h2{font-size:clamp(36px,9vw,48px);margin-top:13px}
+  .products .section-manifesto{flex:auto;min-width:0;margin-left:2px;padding:5px 0 5px 18px}
+  .products .manifesto-label{margin-bottom:8px;font-size:8px}
+  .products .section-manifesto p{font-size:20px;line-height:1.38}
+  .products .filters{gap:7px;margin-bottom:20px}
+  .products .filter{padding:9px 11px;font-size:8px;letter-spacing:.11em}
+}
+</style>
+
 </head>
 <body>
 
@@ -1445,7 +1507,7 @@ body{background-color:#03111d;background-image:radial-gradient(ellipse at 18% 42
 </div>
 </div></section>
 <div class="ticker"><span>BE YOU. WE’RE WITH YOU.</span> ✦ <span>KEEP YOUR FREQUENCY</span> ✦ <span>A PHASE, NOT FOREVER</span> ✦ <span>BE YOU. WE’RE WITH YOU.</span></div>
-<section class="section products" id="shop"><div class="section-head"><div><div class="kicker">The first transmission · 2026</div><h2>Wear your frequency.</h2></div><p>The world has<br>its own frequency.<br>What’s yours?</p></div>
+<section class="section products" id="shop"><div class="section-head"><div class="section-heading"><div class="kicker">THE FIRST TRANSMISSION <span>·</span> 2026</div><h2>Wear your frequency.</h2></div><div class="section-manifesto"><span class="manifesto-label">A NOTE FROM THE DEEP</span><p>The world has<br>its own frequency.<br><em>What’s yours?</em></p></div></div>
 <div class="filters" id="filters"><button class="filter active" data-filter="all">All pieces</button><button class="filter" data-filter="lavender">Lavender / White</button><button class="filter" data-filter="black">Black / White</button></div>
 <div class="product-grid" id="productGrid"></div></section>
 <section class="section restock-request-section" id="stock-request">
